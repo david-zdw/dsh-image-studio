@@ -788,6 +788,7 @@ assert(promptCheck.status === 200 && promptCheck.json.value.length >= 3, 'prompt
 assert(promptCheck.json.value.some((item) => item.id === 'upma' && /UPMA/.test(item.label)), 'UPMA prompt source is listed')
 assert(promptCheck.json.value.some((item) => item.id === 'navxd' && item.filters.styles.length > 1), 'prompt source exposes its filters')
 assert(promptCheck.json.value.some((item) => item.id === 'comfyui' && item.author === '黑鹤'), 'ComfyUI prompt source is credited')
+assert(promptCheck.json.value.some((item) => item.id === 'motuart' && item.label === '墨图 AI' && item.filters.categories.length === 15), 'Motuart prompt source is listed')
 promptCheck = await call('/image-studio/prompts/catalog?source=unknown')
 assert(promptCheck.status === 422, 'unknown prompt source is rejected')
 
@@ -798,6 +799,11 @@ promptCheck = await call('/image-studio/prompts/catalog?source=comfyui&section=e
 assert(promptCheck.status === 200 && promptCheck.json.value.total === 24 && promptCheck.json.value.items.some((item) => item.title.includes('开心')), 'ComfyUI emotion cards are listed')
 const comfyImage = await fetch(`${origin}/image-studio/prompts/image?source=comfyui&url=${encodeURIComponent(promptCheck.json.value.items[0].image)}`)
 assert(comfyImage.status === 200 && comfyImage.headers.get('content-type') === 'image/webp', 'ComfyUI prompt image proxy serves webp')
+promptCheck = await call('/image-studio/prompts/catalog?source=motuart&page=1')
+assert(promptCheck.status === 200 && promptCheck.json.value.total === 1104 && promptCheck.json.value.items.length === 24 && promptCheck.json.value.filters.categories.length === 15, 'Motuart prompt catalog exposes all prompts')
+assert(promptCheck.json.value.items[0].image.startsWith('https://api.motuart.com/api/v1/static/prompts/'), 'Motuart prompt records keep remote images')
+promptCheck = await call('/image-studio/prompts/catalog?source=motuart&category=avatar&page=1')
+assert(promptCheck.status === 200 && promptCheck.json.value.total === 96, 'Motuart category filter narrows the catalog')
 
 // Reference gallery: host proxies the index and images, path-restricted.
 let galleryCheck = await call('/image-studio/gallery/catalog?library=pose')
