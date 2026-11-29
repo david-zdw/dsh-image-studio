@@ -177,7 +177,7 @@ def main() -> None:
                 "group": group,
                 "category": category,
                 "title": title,
-                "description": f"{'基础风格' if group == 'base' else '风格灵感'} · {category}",
+                "description": f"{'基础风格' if group == 'base' else '情绪板'} · {category}",
                 "prompt": str(raw.get("prompt") or "").strip(),
                 "negativePrompt": str(raw.get("negative_prompt") or "").strip(),
                 "styles": [category],
