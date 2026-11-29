@@ -787,8 +787,17 @@ promptCheck = await call('/image-studio/prompts/sources')
 assert(promptCheck.status === 200 && promptCheck.json.value.length >= 3, 'prompt sources are listed')
 assert(promptCheck.json.value.some((item) => item.id === 'upma' && /UPMA/.test(item.label)), 'UPMA prompt source is listed')
 assert(promptCheck.json.value.some((item) => item.id === 'navxd' && item.filters.styles.length > 1), 'prompt source exposes its filters')
+assert(promptCheck.json.value.some((item) => item.id === 'comfyui' && item.author === '黑鹤'), 'ComfyUI prompt source is credited')
 promptCheck = await call('/image-studio/prompts/catalog?source=unknown')
 assert(promptCheck.status === 422, 'unknown prompt source is rejected')
+
+promptCheck = await call('/image-studio/prompts/catalog?source=comfyui&section=styles&page=1')
+assert(promptCheck.status === 200 && promptCheck.json.value.total === 3946 && promptCheck.json.value.items.length === 24 && promptCheck.json.value.filters.sections.length === 3, 'ComfyUI style catalog exposes all styles')
+assert(promptCheck.json.value.items[0].prompt.includes('Style:') && promptCheck.json.value.items[0].image.startsWith('comfyui://thumbs/'), 'ComfyUI style records keep prompts and thumbnails')
+promptCheck = await call('/image-studio/prompts/catalog?source=comfyui&section=emotions&page=1')
+assert(promptCheck.status === 200 && promptCheck.json.value.total === 24 && promptCheck.json.value.items.some((item) => item.title.includes('开心')), 'ComfyUI emotion cards are listed')
+const comfyImage = await fetch(`${origin}/image-studio/prompts/image?source=comfyui&url=${encodeURIComponent(promptCheck.json.value.items[0].image)}`)
+assert(comfyImage.status === 200 && comfyImage.headers.get('content-type') === 'image/webp', 'ComfyUI prompt image proxy serves webp')
 
 // Reference gallery: host proxies the index and images, path-restricted.
 let galleryCheck = await call('/image-studio/gallery/catalog?library=pose')
@@ -1106,7 +1115,8 @@ assert(clientSource.includes("window.matchMedia('(prefers-color-scheme: dark)')"
 assert(clientSource.includes('is-prompt-composer') && clientSource.includes('fillComposedPrompt') && clientSource.includes('selectComposerItem') && clientSource.includes('组合提示词') && clientSource.includes('pageSize=500'), 'client renders the handraw prompt composition bar')
 assert(clientSource.includes('const totalPages = Math.max(1, Number(first && first.totalPages) || 1)') && clientSource.includes('Array.from({ length: totalPages - 1 }'), 'client loads all composer option pages')
 assert(clientSource.includes("}, '组合')") && clientSource.includes('is-prompt-composer-chip') && clientSource.includes('is-prompt-composer-chip-x'), 'client offers card-level compose buttons and compact chips')
-assert(clientSource.includes('const sectionItems = (promptComposer[sectionKey] || []).filter((item) => item.section === sectionKey)') && clientSource.includes('const styleMap = new Map()') && clientSource.includes("rows.push(['分类', 'category', categoryOptions])"), 'client scopes prompt filters by the selected section')
+assert(clientSource.includes('const sectionItems = isComfyui ? [] : (promptComposer[sectionKey] || []).filter((item) => item.section === sectionKey)') && clientSource.includes('const styleMap = new Map()') && clientSource.includes("rows.push(['分类', 'category', categoryOptions])"), 'client scopes prompt filters by the selected section')
+assert(clientSource.includes("item.prompt.includes('{prompt}')") && clientSource.includes('已按当前主体填入风格提示词'), 'client adapts ComfyUI style templates to the current subject')
 assert(clientSource.includes('is-storyboard-modal') && clientSource.includes('openStoryboard') && clientSource.includes('fillStoryboardPrompt') && clientSource.includes('漫剧生图'), 'client renders the storyboard prompt dialog and add-to-prompt action')
 assert(clientSource.includes('grid-template-columns: repeat(5, minmax(0, 1fr))'), 'storyboard dialog uses five cards per row')
 
