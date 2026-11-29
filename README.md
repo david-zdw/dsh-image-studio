@@ -2,7 +2,7 @@
 
 DeepSeek Harness 的多服务商生图插件：**Agnes / OpenAI GPT Image / Grok Image / MiniMax H3 / 豆包 Seedream / Gemini Nano Banana / OpenAI 兼容**，每个服务商独立 Key；侧边栏一级页面 + `/image` 对话调用，复用 `open-storyboard-canvas` 的 Agnes 请求契约，并补齐 OpenAI Images 与 Grok Imagine 接口；支持文生图与按服务商上限的参考图生图（Seedream 5.5 / 5.0 Pro 10 张、4.0 14 张）。
 
-当前版本：**v0.38.0** · [CHANGELOG](CHANGELOG.md)
+当前版本：**v0.38.1** · [CHANGELOG](CHANGELOG.md)
 
 ![多服务商生图面板](docs/panel.png)
 
@@ -11,7 +11,7 @@ DeepSeek Harness 的多服务商生图插件：**Agnes / OpenAI GPT Image / Grok
 - **七个服务商入口，各自独立 Key**：Agnes / GPT / Grok / MiniMax / 豆包 Seedream / Gemini / 自定义兼容接口，互不回退、互不覆盖；Key 只保存在本机插件目录。主面板只显示已配置 Key 的服务商，按 Agnes 到兼容接口的顺序自适应展开，「配置」按钮固定在右侧；全部未配置时提示先配置一个 API Key。Seedream 5.5 / 5.0 Pro 支持 1K/1.5K/2K 档位与最多 10 张参考图，4.0 支持 1K/2K/4K 与最多 14 张；Gemini 支持原生 `generateContent` 或 OpenAI 兼容 `/v1/images/generations` 两种协议，最多 5 张参考图。
 - **侧边栏一级入口**：与「插件」「自动化任务」「上下文洞察」同级，点击直接打开完整面板。
 - **提示词库**：提示词卡片头部「提示词库」打开弹窗，可选 **NavXD 提示词库**、**GPT-Image2 Gallery**、**UPMA Prompt Atlas** 和 **ComfyUI** 四个来源；UPMA 自动解析 Next.js 页面里的 420 条案例（13 个分类，长提示词从 RSC 分块还原），支持分类/风格/场景筛选、关键词搜索、分页；点卡片可看大图与完整提示词，支持「复制」「填入」「下载图片」「原页」。除 ComfyUI 内置数据外，其他来源只在运行时读取，不打包内容。
-- **ComfyUI 提示词库**：内置 **3946 条风格迁移提示词**（397 条基础风格 + 3549 条情绪板风格）和 **24 张情绪卡**，按「风格迁移 / 情绪卡」分区、分类筛选；每条都有本地缩略图和完整提示词，点击「填入」直接追加到画面描述。风格与图片随插件打包，离线可用。感谢 **黑鹤** 大佬整理，原始资源可由作者处下载：<https://pan.quark.cn/s/8e9f47e61174>。
+- **ComfyUI 提示词库**：内置 **3946 条风格迁移提示词**（397 条基础风格 + 3549 条情绪板风格）和 **24 张情绪卡**，按「风格迁移 / 情绪卡」分区、分类筛选；六列紧凑小卡片浏览，几千条也能快速扫过。每条都有本地缩略图和完整提示词，点击「填入」直接追加到画面描述。风格与图片随插件打包，离线可用。感谢 **黑鹤** 大佬整理，原始资源可由作者处下载：<https://pan.quark.cn/s/8e9f47e61174>。
 - **漫剧生图**：提示词卡片头部新增「漫剧生图」入口，内置 [ganbo-gab/open-storyboard-canvas](https://github.com/ganbo-gab/open-storyboard-canvas) 的 15 条精提示词（5 条分镜、4 条全景、6 条工具），按分组展示，点击「加入提示词」直接追加到画面描述；每条包含标题、说明和完整提示词，来源与原作者在弹窗底部标注。
 - **导入资源**：提示词库和参考图库右上角「导入资源」支持两种方式：从 GitHub 拉取 ZIP 资源包，或导入本地 `manifest.json` / 目录 / ZIP。资源包可作为新的提示词来源或参考图库，插件默认不捆绑资源包；也提供 `POST /image-studio/offline/import`、`POST /image-studio/offline/pull` 等接口给外部爬虫/脚本调用。图片保留在本地，不占工作台图片缓存。
 - **兼容接口可选协议**：配置页顶部「协议 / Payload」可切换 **GPT Image** 或 **MiniMax H3**；切换后复用对应服务商的尺寸/比例/质量/参考图上限与请求体（GPT 走 Images generations/edits，MiniMax 走 area + aspect_ratio + images[]）。
@@ -83,7 +83,7 @@ dsh plugin --profile desktop remove dsh-image-studio-workbench
 
 ## 更新
 
-当前版本 `v0.38.0`。更新后顶栏会显示 `IMAGE WORKBENCH · v0.38.0`，可以用它确认是否生效。
+当前版本 `v0.38.1`。更新后顶栏会显示 `IMAGE WORKBENCH · v0.38.1`，可以用它确认是否生效。
 
 ### 本地 link 安装（推荐）
 

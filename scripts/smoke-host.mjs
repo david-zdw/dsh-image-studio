@@ -1119,6 +1119,7 @@ assert(clientSource.includes('const sectionItems = isComfyui ? [] : (promptCompo
 assert(clientSource.includes("item.prompt.includes('{prompt}')") && clientSource.includes('已按当前主体填入风格提示词'), 'client adapts ComfyUI style templates to the current subject')
 assert(clientSource.includes('is-storyboard-modal') && clientSource.includes('openStoryboard') && clientSource.includes('fillStoryboardPrompt') && clientSource.includes('漫剧生图'), 'client renders the storyboard prompt dialog and add-to-prompt action')
 assert(clientSource.includes('grid-template-columns: repeat(5, minmax(0, 1fr))'), 'storyboard dialog uses five cards per row')
+assert(clientSource.includes('is-prompt-grid is-comfyui-grid') && clientSource.includes('repeat(6, minmax(0, 1fr))'), 'client uses a six-column compact grid for ComfyUI prompts')
 
 console.log('\nALL MULTI-PROVIDER SMOKE TESTS PASSED')
 server.close()
