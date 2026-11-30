@@ -2,7 +2,7 @@
 
 DeepSeek Harness 的多服务商生图插件：**Agnes / OpenAI GPT Image / Grok Image / MiniMax H3 / 豆包 Seedream / Gemini Nano Banana / OpenAI 兼容**，每个服务商独立 Key；侧边栏一级页面 + `/image` 对话调用，复用 `open-storyboard-canvas` 的 Agnes 请求契约，并补齐 OpenAI Images 与 Grok Imagine 接口；支持文生图与按服务商上限的参考图生图（Seedream 5.5 / 5.0 Pro 10 张、4.0 14 张）。
 
-当前版本：**v0.40.9** · [CHANGELOG](CHANGELOG.md)
+当前版本：**v0.40.10** · [CHANGELOG](CHANGELOG.md)
 
 ![多服务商生图面板](docs/panel.png)
 
@@ -14,7 +14,7 @@ DeepSeek Harness 的多服务商生图插件：**Agnes / OpenAI GPT Image / Grok
 - **ComfyUI 提示词库**：**3946 条提示词**，由 **397 条风格** + **3549 条情绪卡**组成，按「全部 / 风格 / 情绪卡」分区，并支持分类筛选；分类沿用最初可选 styles 包的 47 个 JSON 文件名口径，共 **21 个分类**（3D渲染 / 动漫 / 卡通 / 漫画 / 封面艺术 / 设计 / 数字绘画 / 素描 / 绘画 / 摄影 / 动漫卡通 / 电影色调 / 插画 / 其他 / 摄影超现模糊感 / 摄影特效冷 / 摄影特效暖 / 摄影哥特和神秘 / 摄影简洁 / 摄影写实 / 摄影超现实）。「分区」固定为「全部 / 风格 / 情绪卡」两个大分类；风格和情绪卡各自使用自己的分类标签筛选，同名分类不会跨区混用。六列紧凑小卡片浏览，几千条也能快速扫过。每条都有完整提示词，点击「填入」直接追加到画面描述。开发仓库保留缩略图版用于调试；发布包默认不含 ComfyUI 提示词或图片资源，请从 GitHub Release 下载 **ComfyUI 标准包（约 83MB，含原图）** 后通过「导入资源」安装。感谢 **黑鹤** 大佬整理，原始资源可由作者处下载：<https://pan.quark.cn/s/8e9f47e61174>。
 - **墨图 AI 提示词库**：首次打开时在线读取 <https://motuart.com/prompts> 的 **1104 条 AI 绘画提示词**，按头像、信息图、UI/App、海报、社交、漫画、动漫、产品、摄影、3D/游戏、中式、地图、贴纸、其他 14 个分类浏览，支持分类筛选与关键词搜索；目录缓存 30 分钟，卡片详情按需加载并缓存，图片按原站地址加载，点击「原页」可查看作者原帖。
 - **漫剧生图**：提示词卡片头部新增「漫剧生图」入口，内置 [ganbo-gab/open-storyboard-canvas](https://github.com/ganbo-gab/open-storyboard-canvas) 的 15 条精提示词（5 条分镜、4 条全景、6 条工具），按分组展示，点击「加入提示词」直接追加到画面描述；每条包含标题、说明和完整提示词，来源与原作者在弹窗底部标注。
-- **导入资源**：提示词库和参考图库右上角「导入资源」支持两种方式：从 GitHub 拉取 ZIP 资源包，或导入本地 `manifest.json` / 目录 / ZIP。GitHub 拉取提供「手绘风格库」和「ComfyUI 提示词库」快捷入口；ComfyUI 标准包包含 3946 条提示词与原始示例图（约 83MB），独立放在 GitHub Release（[下载](https://github.com/david-zdw/dsh-image-studio/releases/download/comfyui-pack-v1/comfyui-pack-v1.zip)），发布包不包含该资源，导入后直接填充 ComfyUI 页，不再额外出现独立来源。资源包可作为新的提示词来源或参考图库；也提供 `POST /image-studio/offline/import`、`POST /image-studio/offline/pull` 等接口给外部爬虫/脚本调用。图片保留在本地，不占工作台图片缓存。
+- **导入资源**：提示词库和参考图库右上角「导入资源」支持两种方式：从 GitHub 拉取 ZIP 资源包，或导入本地 `manifest.json` / 目录 / ZIP。GitHub 拉取提供「手绘风格库」和「ComfyUI 提示词库」快捷入口；ComfyUI 标准包包含 3946 条提示词与原始示例图（约 83MB），独立放在 GitHub Release（[下载](https://github.com/david-zdw/dsh-image-studio/releases/download/comfyui-pack-v2/comfyui-pack-v2.zip)），发布包不包含该资源，导入后直接填充 ComfyUI 页，不再额外出现独立来源。资源包可作为新的提示词来源或参考图库；也提供 `POST /image-studio/offline/import`、`POST /image-studio/offline/pull` 等接口给外部爬虫/脚本调用。图片保留在本地，不占工作台图片缓存。
 - **兼容接口可选协议**：配置页顶部「协议 / Payload」可切换 **GPT Image** 或 **MiniMax H3**；切换后复用对应服务商的尺寸/比例/质量/参考图上限与请求体（GPT 走 Images generations/edits，MiniMax 走 area + aspect_ratio + images[]）。
 - **SFW 开关**：参考图库默认隐藏敏感内容（姿势「性感系」、服装「内衣/性感/泳装」），底部「SFW 开/关」可切换，选择保存在本机；当前默认隐藏 80 组姿势、393 套服装。
 - **参考图库**：参考图区「参考图库」打开弹窗，内置姿势 / 服装 / 人像三个库，可中文搜索；姿势按「体系 + 编号」合并成一组，卡片标「N 角度」；点开预览可左右切换角度，再加入参考图（原图，过大自动回退缩略图）或下载。图库走 Host 代理读取公开索引，插件不打包图片；可用 `galleryBaseUrl` 指向自建镜像。
