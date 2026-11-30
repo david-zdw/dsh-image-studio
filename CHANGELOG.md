@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.40.1 — 2026-11-30
+
+- 发布包排除 ComfyUI 提示词与图片资源：`package.json files` 不再包含 `lib/comfyui-prompts.js` / `lib/comfyui/**/*`，插件包不再随包携带约 22MB 资源。
+- `lib/index.js` 改为可选动态加载 ComfyUI 本地数据；发布包安装时若没有内置文件，ComfyUI 页面由 `导入资源` 导入的 `offline:comfyui` 资源包提供，开发仓库仍可用内置缩略图调试。
+
 ## v0.40.0 — 2026-11-30
 
 - 新增 **ComfyUI 标准资源包** `comfyui-pack-v1.zip`：包含 397 条风格 + 3549 条情绪卡，共 3946 条提示词和原始示例图（约 83MB）；资源包独立放在 GitHub Release，插件内置压缩缩略图版本，完整包可下载后导入。
