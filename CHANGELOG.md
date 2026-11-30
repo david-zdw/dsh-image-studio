@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.40.2 — 2026-11-30
+
+- ComfyUI 页在发布包无内置数据时仍然保留：提示词库固定显示 ComfyUI 入口，未导入资源包时展示「ComfyUI 资源包未导入」与「导入资源」按钮。
+- 导入的 ComfyUI 资源包不再作为独立的 `offline:comfyui` 来源，而是直接填充 ComfyUI 页；本地内置缩略图与导入包共用同一页面，导入完整包后优先显示完整图片。
+- `lib/index.js` 为 ComfyUI 图片增加 `offline://comfyui/...` 本地资源读取；`listOfflinePromptSources` 跳过 `comfyui` 资源包，避免重复来源。
+
 ## v0.40.1 — 2026-11-30
 
 - 发布包排除 ComfyUI 提示词与图片资源：`package.json files` 不再包含 `lib/comfyui-prompts.js` / `lib/comfyui/**/*`，插件包不再随包携带约 22MB 资源。

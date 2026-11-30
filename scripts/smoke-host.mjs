@@ -888,6 +888,26 @@ assert(layoutCatalog.json.value.filters.categories.some(([value]) => value === '
 assert(/^offline:\/\/demo-prompts\//.test(promptCheck.json.value.items[0].image), 'offline prompt keeps a confined image reference')
 const offlinePromptImage = await fetch(`${origin}/image-studio/prompts/image?source=${encodeURIComponent('offline:demo-prompts')}&url=${encodeURIComponent(promptCheck.json.value.items[0].image)}`)
 assert(offlinePromptImage.status === 200 && offlinePromptImage.headers.get('content-type') === 'image/png', 'offline prompt image is served from disk')
+
+// A `comfyui` pack must populate the existing ComfyUI page, not create a second source.
+await fs.writeFile(path.join(offlineRoot, 'comfyui.json'), JSON.stringify({
+  id: 'comfyui',
+  label: 'ComfyUI 测试包',
+  items: [{ id: 'c1', section: '风格', title: '测试风格', prompt: '测试风格提示词', image: 'img/prompt-1.png', category: '测试分类' }],
+}))
+promptCheck = await call('/image-studio/offline/import', {
+  method: 'POST',
+  body: { kind: 'prompts', manifestPath: path.join(offlineRoot, 'comfyui.json') },
+})
+assert(promptCheck.status === 200 && promptCheck.json.value.pack.itemCount === 1, 'ComfyUI pack imports into the shared ComfyUI page')
+promptCheck = await call('/image-studio/prompts/sources')
+assert(!promptCheck.json.value.some((item) => item.id === 'offline:comfyui'), 'ComfyUI pack does not create a second prompt source')
+promptCheck = await call('/image-studio/prompts/catalog?source=comfyui&page=1')
+assert(promptCheck.status === 200 && promptCheck.json.value.total === 1 && promptCheck.json.value.items[0].prompt === '测试风格提示词', 'ComfyUI catalog reads the imported pack')
+const comfyOfflineImage = await fetch(`${origin}/image-studio/prompts/image?source=comfyui&url=${encodeURIComponent(promptCheck.json.value.items[0].image)}`)
+assert(comfyOfflineImage.status === 200 && comfyOfflineImage.headers.get('content-type') === 'image/png', 'ComfyUI pack image is served from disk')
+promptCheck = await call('/image-studio/offline/remove', { method: 'POST', body: { kind: 'prompts', id: 'comfyui' } })
+assert(promptCheck.status === 200 && promptCheck.json.value.removed === true, 'ComfyUI pack removes after test')
 promptCheck = await call('/image-studio/gallery/libraries')
 assert(promptCheck.status === 200 && promptCheck.json.value.some((item) => item.id === 'offline:demo-gallery' && item.itemCount === 1), 'offline gallery library is exposed')
 promptCheck = await call('/image-studio/gallery/catalog?library=offline%3Ademo-gallery')
