@@ -17,6 +17,15 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageOps
 
 
+OVERRIDE_FILE = Path(__file__).with_name("comfyui-category-overrides.json")
+
+
+def load_category_overrides() -> dict[str, str]:
+    if not OVERRIDE_FILE.is_file():
+        return {}
+    return json.loads(OVERRIDE_FILE.read_text("utf-8"))
+
+
 def category_from_filename(name: str) -> tuple[str, str]:
     if name.startswith("krea2_397styles-"):
         tail = name[len("krea2_397styles-") :].rsplit(".", 1)[0]
@@ -87,6 +96,7 @@ def main() -> None:
 
     items = []
     groups: dict[str, int] = {}
+    overrides = load_category_overrides()
     for file in sorted(styles_dir.glob("*.json")):
         category, group = category_from_filename(file.name)
         data = json.loads(file.read_text("utf-8"))
@@ -95,6 +105,7 @@ def main() -> None:
             item_id = f"comfy-style-{serial:04d}"
             title_cn = str(raw.get("name_cn") or "").strip()
             title_en = str(raw.get("name") or "").strip()
+            category = overrides.get(title_en, category)
             title = title_cn or title_en or item_id
             if title_en and title_en.lower() != title.lower():
                 title = f"{title} · {title_en}"
