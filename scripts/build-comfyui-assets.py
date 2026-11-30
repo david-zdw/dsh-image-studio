@@ -31,6 +31,27 @@ def category_from_filename(name: str) -> tuple[str, str]:
     return "其他", "moodboard"
 
 
+def build_style_set_maps(styles_dir: Path) -> tuple[dict[str, str], dict[str, str]]:
+    """Map ComfyUI-Easy-Use style items to their style-set JSON file stem."""
+    by_prompt: dict[str, str] = {}
+    by_name: dict[str, str] = {}
+    if not styles_dir.is_dir():
+        return by_prompt, by_name
+    for file in sorted(styles_dir.glob("*.json")):
+        try:
+            data = json.loads(file.read_text("utf-8"))
+        except Exception:
+            continue
+        for raw in data if isinstance(data, list) else []:
+            prompt = str(raw.get("prompt") or "").strip()
+            name = str(raw.get("name") or "").strip()
+            if prompt:
+                by_prompt.setdefault(prompt, file.stem)
+            if name:
+                by_name.setdefault(name, file.stem)
+    return by_prompt, by_name
+
+
 def resolve_sample(samples_dir: Path, thumbnail: str) -> Path | None:
     thumb = (thumbnail or "").strip()
     if not thumb or thumb.startswith(("http://", "https://", "data:")):
@@ -74,12 +95,15 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--styles-dir", default="D:/deepseek/_tmp_styles_extract/styles")
     parser.add_argument("--samples-dir", default="D:/deepseek/_tmp_styles_samples/styles/samples")
+    parser.add_argument("--comfyui-styles-dir", default="D:/deepseek/_tmp_comfyui_extract/comfyui-easy-use/styles")
     parser.add_argument("--out", default="D:/deepseek/dsh-image-studio/lib/comfyui-prompts.js")
     parser.add_argument("--assets", default="D:/deepseek/dsh-image-studio/lib/comfyui")
     args = parser.parse_args()
 
     styles_dir = Path(args.styles_dir)
     samples_dir = Path(args.samples_dir)
+    comfyui_styles_dir = Path(args.comfyui_styles_dir)
+    style_by_prompt, style_by_name = build_style_set_maps(comfyui_styles_dir)
     assets = Path(args.assets)
     thumbs_dir = assets / "thumbs"
     if assets.exists():
@@ -110,6 +134,7 @@ def main() -> None:
                 "description": f"{'风格' if group == 'base' else '情绪卡'} · {category}",
                 "prompt": str(raw.get("prompt") or "").strip(),
                 "negativePrompt": str(raw.get("negative_prompt") or "").strip(),
+                "styleSet": style_by_prompt.get(str(raw.get("prompt") or "").strip()) or style_by_name.get(title_en, ""),
                 "styles": [category],
                 "scenes": [],
                 "image": f"comfyui://thumbs/{item_id}.webp",
