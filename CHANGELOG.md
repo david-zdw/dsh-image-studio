@@ -2,7 +2,7 @@
 
 ## v0.40.0 — 2026-11-30
 
-- 新增 **ComfyUI 标准资源包** `comfyui-pack-v1.zip`：包含 397 条风格 + 3549 条情绪卡，共 3946 条提示词和本地缩略图；资源包独立放在 GitHub Release，插件内置压缩缩略图版本，完整包可下载后导入。
+- 新增 **ComfyUI 标准资源包** `comfyui-pack-v1.zip`：包含 397 条风格 + 3549 条情绪卡，共 3946 条提示词和原始示例图（约 83MB）；资源包独立放在 GitHub Release，插件内置压缩缩略图版本，完整包可下载后导入。
 - 「导入资源」弹窗的 GitHub 拉取模式新增 **手绘风格库 / ComfyUI 提示词库** 快捷入口，并展示黑鹤大佬的夸克网盘来源与原作者署名；用户可从 GitHub 下载后再导入。
 - `normalizeOfflinePromptItem` 保留 `negativePrompt` 字段，避免导入 ComfyUI 标准包时丢失负面提示词。
 
