@@ -179,7 +179,7 @@ def main() -> None:
             {"id": "base", "label": "风格"},
             {"id": "moodboard", "label": "情绪卡"},
         ],
-        "categories": [["", "全部"]] + [[key, key] for key in sorted(groups)],
+        "categories": [["", "全部"]] + [[key, key] for key in sorted({str(item["category"]).split("-")[0] for item in items})],
         "items": items,
     }
     out = Path(args.out)

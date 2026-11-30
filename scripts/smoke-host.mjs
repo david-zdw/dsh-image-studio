@@ -794,7 +794,7 @@ assert(promptCheck.status === 422, 'unknown prompt source is rejected')
 
 promptCheck = await call('/image-studio/prompts/catalog?source=comfyui&page=1')
 assert(promptCheck.status === 200 && promptCheck.json.value.total === 3946 && promptCheck.json.value.items.length === 24 && promptCheck.json.value.filters.sections.length === 3 && promptCheck.json.value.filters.sections[1][1] === '风格' && promptCheck.json.value.filters.sections[2][1] === '情绪卡', 'ComfyUI style catalog exposes all styles')
-assert(promptCheck.json.value.filters.categories.length === 52, 'ComfyUI categories mirror ComfyUI-Easy-Use style sets')
+assert(promptCheck.json.value.filters.categories.length === 14, 'ComfyUI categories collapse to ComfyUI-Easy-Use top-level style sets')
 assert(promptCheck.json.value.items[0].prompt.includes('Style:') && promptCheck.json.value.items[0].image.startsWith('comfyui://thumbs/'), 'ComfyUI style records keep prompts and thumbnails')
 promptCheck = await call('/image-studio/prompts/catalog?source=comfyui&section=base&page=1')
 assert(promptCheck.status === 200 && promptCheck.json.value.total === 397 && promptCheck.json.value.filters.sections.length === 3, 'ComfyUI base style section is scoped')
