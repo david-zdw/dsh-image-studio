@@ -12,6 +12,7 @@ import argparse
 import json
 import re
 import shutil
+import zipfile
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageOps
@@ -37,6 +38,47 @@ def category_from_filename(name: str) -> tuple[str, str]:
         last = re.sub(r"\d+$", "", last)
         return last, "moodboard"
     return "其他", "moodboard"
+
+
+def source_category_from_filename(name: str) -> tuple[str, str]:
+    """Mirror ComfyUI-Easy-Use's style-set filenames: each file is a collection."""
+    stem = name.rsplit(".", 1)[0]
+    if stem.endswith("_styles"):
+        return stem[:-7].split("_")[-1], "base"
+    return stem.split("_")[-1], "moodboard"
+
+
+def load_source_category_map(zip_path: Path) -> tuple[dict[str, tuple[str, str]], dict[tuple[str, str], tuple[str, str]]]:
+    """Map upstream style prompts/names to ComfyUI-Easy-Use's file-based labels."""
+    by_prompt: dict[str, tuple[str, str]] = {}
+    by_name: dict[tuple[str, str], tuple[str, str]] = {}
+    if not zip_path.is_file():
+        return by_prompt, by_name
+    try:
+        archive = zipfile.ZipFile(zip_path, metadata_encoding="gbk")
+    except Exception:
+        return by_prompt, by_name
+    for entry in archive.namelist():
+        if "/styles/" not in entry or not entry.lower().endswith(".json") or entry.lower().endswith("_cn.json"):
+            continue
+        label, group = source_category_from_filename(entry)
+        try:
+            data = json.loads(archive.read(entry).decode("utf-8-sig"))
+        except Exception:
+            continue
+        if not isinstance(data, list):
+            continue
+        for raw in data:
+            if not isinstance(raw, dict):
+                continue
+            prompt = str(raw.get("prompt") or "").strip()
+            name = str(raw.get("name") or "").strip()
+            value = (label, group)
+            if prompt:
+                by_prompt.setdefault(prompt, value)
+            if name:
+                by_name.setdefault((name, group), value)
+    return by_prompt, by_name
 
 
 def resolve_sample(samples_dir: Path, thumbnail: str) -> Path | None:
@@ -82,6 +124,7 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--styles-dir", default="D:/deepseek/_tmp_styles_extract/styles")
     parser.add_argument("--samples-dir", default="D:/deepseek/_tmp_styles_samples/styles/samples")
+    parser.add_argument("--comfyui-zip", default="C:/Users/David/OneDrive/Desktop/音频/comfyui-easy-use.zip")
     parser.add_argument("--out", default="D:/deepseek/dsh-image-studio/lib/comfyui-prompts.js")
     parser.add_argument("--assets", default="D:/deepseek/dsh-image-studio/lib/comfyui")
     args = parser.parse_args()
@@ -97,6 +140,7 @@ def main() -> None:
     items = []
     groups: dict[str, int] = {}
     overrides = load_category_overrides()
+    source_by_prompt, source_by_name = load_source_category_map(Path(args.comfyui_zip))
     for file in sorted(styles_dir.glob("*.json")):
         category, group = category_from_filename(file.name)
         data = json.loads(file.read_text("utf-8"))
@@ -105,7 +149,11 @@ def main() -> None:
             item_id = f"comfy-style-{serial:04d}"
             title_cn = str(raw.get("name_cn") or "").strip()
             title_en = str(raw.get("name") or "").strip()
-            category = overrides.get(title_en, category)
+            source_value = source_by_prompt.get(str(raw.get("prompt") or "").strip()) or source_by_name.get((title_en, group))
+            if source_value is not None:
+                category, group = source_value
+            else:
+                category = overrides.get(title_en, category)
             title = title_cn or title_en or item_id
             if title_en and title_en.lower() != title.lower():
                 title = f"{title} · {title_en}"

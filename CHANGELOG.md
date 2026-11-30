@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.40.3 — 2026-11-30
+
+- ComfyUI 分类对齐 ComfyUI-Easy-Use 的 72 个 style-set 文件名，共 51 个分类（如 `3D渲染-角色与雕塑`、`3D渲染-写实`、`3D渲染-风格化与低模`、`摄影-黑白高对比`），不再使用人工语义重排。
+- 已导入的 ComfyUI 资源包会按 prompt 自动映射到新分类，无需重新导入。
+- `scripts/build-comfyui-assets.py` 支持从 `comfyui-easy-use.zip` 的 style-set 文件名生成分类映射。
+
 ## v0.40.2 — 2026-11-30
 
 - ComfyUI 页在发布包无内置数据时仍然保留：提示词库固定显示 ComfyUI 入口，未导入资源包时展示「ComfyUI 资源包未导入」与「导入资源」按钮。
