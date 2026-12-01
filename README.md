@@ -55,6 +55,21 @@ DeepSeek Harness 的多服务商生图插件：**Agnes / OpenAI GPT Image / Grok
 
 OpenAI 兼容档可接任意 `POST /images/generations` 风格的中转/聚合器；模型名、尺寸、接口路径都可以在面板里改。图生图接口按生成路径把 `generations` 替换为 `edits`（默认 `/v1/images/edits`），Base URL 不变。
 
+## 本地模型推荐：H3Panel
+
+如果你想用本机 NVIDIA GPU 跑 MiniMax-H3-Image，推荐搭配 [david-zdw/H3Panel](https://github.com/david-zdw/H3Panel)：它是 H3 的 Windows 本地部署控制面板，负责 ComfyUI / H3 API 启停、GPU 与显存监控、LoRA 管理，并提供 OpenAI 兼容网关。H3Panel 可独立安装，模型权重不包含在本插件内。
+
+工作台接入方式（「配置」→ 服务商选「OpenAI 兼容」）：
+
+| 配置项 | 填写值 |
+| --- | --- |
+| Base URL | `http://127.0.0.1:8000` |
+| 接口路径 | `/v1/images/generations` |
+| 模型 | `minimax-h3-image` |
+| API Key | H3Panel 默认未启用鉴权，可随便填；若设置了 `api_key`，填同一个值 |
+
+保存后点「嗅探模型」选择 `minimax-h3-image`，主面板即可像云端服务商一样切换；图生图会自动使用 `/v1/images/edits`，最多 16 张参考图。建议出图档位选 2K / 4K（H3 有效面积下限约 4MP，1K 会被自动抬高）。
+
 ## 安装
 
 > **包名注意**：本插件的包名是 `dsh-image-studio-workbench`，仓库名才是 `dsh-image-studio`。
