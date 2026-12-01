@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.43.1 — 2026-12-02
+
+- 兼容接口新增 **Qwen Image 2.1** 协议：`qwen-image-2.1` / `qwen-image-2.1-turbo` 自动按 Qwen 编辑协议发送 `images + mask`，支持局部重绘。
+- Qwen 蒙版使用白=编辑区的黑白 PNG；扩图自动发送 `operation:"outpaint"` 与四边像素，元素移除按提示词发送 `operation:"remove"`。
+- 只有 Qwen Image 2.1 两档和 OpenAI GPT Image 显示「局部重绘」；MiniMax、SenseNova、MOSS、Krea2 等编辑模型不显示。
+
 ## v0.43.0 — 2026-12-02
 
 - 提示词工具面板不再勾选即写入：勾选只更新预览，点底部「确认加入」后才把 `-prompt`、`-delete` 和 LoRA 参数追加到画面描述。

@@ -1018,6 +1018,32 @@ result = await call('/image-studio/generate', {
 assert(result.status === 200, 'compatible minimax generation succeeds')
 const compatBody = requests.findLast((item) => item.provider === 'custom').body
 assert(compatBody.area === '2K' && compatBody.aspect_ratio === '16:9' && compatBody.size === 'auto', 'compatible minimax uses the minimax payload')
+
+// Qwen Image 2.1 has its own white-on-black mask and outpaint payload.
+result = await call('/image-studio/setup', {
+  method: 'POST',
+  body: { providerId: 'openai-compatible', schema: 'qwen', model: 'qwen-image-2.1', size: '2K', ratio: '16:9' },
+})
+assert(result.status === 200, 'compatible qwen schema saves')
+compat = result.json.value.providers.find((item) => item.id === 'openai-compatible')
+assert(compat.kind === 'qwen' && compat.maxReferenceImages === 5, 'compatible qwen exposes qwen capabilities')
+result = await call('/image-studio/generate', {
+  method: 'POST',
+  body: { provider: 'openai-compatible', prompt: '把蒙版区域改成蓝色', model: 'qwen-image-2.1', size: '2K', ratio: '16:9', referenceImages: [reference], referenceMasks: [{ index: 0, dataUrl: reference, whiteDataUrl: reference }] },
+})
+assert(result.status === 200, 'compatible qwen mask edit succeeds')
+const qwenEdit = requests.findLast((item) => item.provider === 'custom')
+assert(qwenEdit.path.endsWith('/v1/images/edits'), 'qwen mask uses images/edits')
+assert(qwenEdit.raw.includes('name="images"') && qwenEdit.raw.includes('name="mask"'), 'qwen sends images + mask fields')
+result = await call('/image-studio/generate', {
+  method: 'POST',
+  body: { provider: 'openai-compatible', prompt: '向外扩图', model: 'qwen-image-2.1-turbo', size: '2K', ratio: '16:9', referenceImages: [reference], referenceMasks: [{ index: 0, dataUrl: reference, outpaint: { left: 128, right: 128, top: 128, bottom: 128 } }] },
+})
+assert(result.status === 200, 'compatible qwen outpaint succeeds')
+const qwenOutpaint = requests.findLast((item) => item.provider === 'custom')
+assert(qwenOutpaint.raw.includes('name="operation"') && qwenOutpaint.raw.includes('outpaint'), 'qwen outpaint sends operation')
+assert(qwenOutpaint.raw.includes('name="expand_left"') && qwenOutpaint.raw.includes('128'), 'qwen outpaint sends expansion pixels')
+
 result = await call('/image-studio/setup', {
   method: 'POST',
   body: { providerId: 'openai-compatible', schema: 'openai', model: 'gpt-image-2.6-sunburst', size: '1K', ratio: '16:9', quality: 'high' },
