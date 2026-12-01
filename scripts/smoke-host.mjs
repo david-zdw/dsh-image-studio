@@ -711,6 +711,18 @@ assert(/multipart\/form-data/i.test(openaiEdit.contentType), 'openai sends multi
 assert(openaiEdit.raw.includes('name="prompt"') && openaiEdit.raw.includes('edit this apple'), 'openai multipart carries the prompt')
 assert(openaiEdit.raw.includes('name="image"') && openaiEdit.raw.includes('filename="reference-1.png"'), 'openai multipart carries the reference file')
 
+// Native mask: the transparent PNG must be a separate `mask` multipart field.
+result = await call('/image-studio/generate', {
+  method: 'POST',
+  body: { provider: 'openai', prompt: 'repaint the masked area', model: 'gpt-image-1.5', size: '1024x1024', referenceImages: [reference], referenceMasks: [{ index: 0, dataUrl: reference }] },
+})
+assert(result.status === 200 && result.json.ok === true, 'openai mask edit succeeds')
+const openaiMaskEdit = requests.findLast((item) => item.provider === 'openai')
+assert(openaiMaskEdit.path.endsWith('/v1/images/edits'), 'openai mask uses images/edits')
+assert((openaiMaskEdit.raw.match(/name="image"/g) || []).length === 1, 'openai mask keeps one image field')
+assert((openaiMaskEdit.raw.match(/name="mask"/g) || []).length === 1, 'openai mask sends one mask field')
+assert(openaiMaskEdit.raw.includes('filename="mask-1.png"'), 'openai mask names the mask file')
+
 result = await call('/image-studio/generate', {
   method: 'POST',
   body: { provider: 'grok', prompt: 'make it night', size: '2K', ratio: '16:9', quality: 'low', referenceImages: [reference] },
@@ -756,6 +768,12 @@ result = await call('/image-studio/generate', {
 assert(result.status === 200 && result.json.value.referenceCount === 2, 'grok accepts two references')
 const grokMulti = requests.findLast((item) => item.provider === 'grok')
 assert(grokMulti.body.images.length === 2, 'grok sends both images[] entries')
+
+result = await call('/image-studio/generate', {
+  method: 'POST',
+  body: { provider: 'openai', prompt: 'x', model: 'gpt-image-1.5', referenceImages: twoReferences, referenceMasks: [{ index: 1, dataUrl: reference }] },
+})
+assert(result.status === 422 && /第一张参考图/.test(result.json.error.message), 'mask on a non-first reference is rejected')
 
 result = await call('/image-studio/generate', {
   method: 'POST',
@@ -1159,7 +1177,10 @@ assert(clientSource.includes('is-prompt-grid is-comfyui-grid') && clientSource.i
 assert(clientSource.includes("if (sectionKey === 'base' || sectionKey === 'moodboard')") && clientSource.includes("rows.push(['分类', 'category', promptFilters.categories])"), 'client shows section-scoped category tags for ComfyUI')
 assert(clientSource.includes('is-card-heart') && clientSource.includes('PromptFavoriteButton') && !clientSource.includes('if (!id || !page) return null'), 'client shows favorite hearts on every prompt card')
 assert(clientSource.includes('is-prompt-tools-toggle') && clientSource.includes('is-prompt-tools-popover') && clientSource.includes('buildPromptToolsSuffix') && clientSource.includes('enabledLoras.map((lora) =>') && clientSource.includes('${lora.name}:${Number(lora.value).toFixed(2)}') && clientSource.includes("parts.push('-prompt')") && clientSource.includes("parts.push('-delete')"), 'client renders prompt tools, delete option and LoRA controls')
+assert(clientSource.includes('const updatePromptTools') && clientSource.includes('const applyPromptTools') && clientSource.includes('确认加入') && clientSource.includes('onClick: applyPromptTools'), 'client applies prompt tools only after explicit confirmation')
 assert(clientSource.includes("active.id === 'openai-compatible' && active.promptToolsEnabled === true") && clientSource.includes('is-command-toggle'), 'client gates prompt tools to enabled compatible providers')
+assert(clientSource.includes('renderMaskReference') && clientSource.includes('is-mask-modal') && clientSource.includes('maskDataUrl') && clientSource.includes('body.referenceMasks'), 'client renders local repaint masks and sends transparent mask data')
+assert(clientSource.includes('openReferenceMenu') && clientSource.includes('蒙版编辑') && clientSource.includes('annotateSource') && clientSource.includes('maskSource'), 'client offers annotation and mask editing from reference image context menu')
 
 console.log('\nALL MULTI-PROVIDER SMOKE TESTS PASSED')
 server.close()
