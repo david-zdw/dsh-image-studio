@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.43.2 — 2026-12-02
+
+- Qwen Image 2.1 改为按提示词自动触发网关分支：`局部重绘`、`移除`、`扩图` 不再依赖手动 `operation` 字段；扩图仍发送 `expand_*` 像素。
+- **Krea2 编辑版**接入原生蒙版：`krea2-edit`、`krea2-edit-2ref`、`krea2-style-i2i` 的「局部重绘」现在可用，走 `images + mask` 的提示词分支。
+- 更新 Qwen/Krea2 蒙版与协议说明。
+
 ## v0.43.1 — 2026-12-02
 
 - 兼容接口新增 **Qwen Image 2.1** 协议：`qwen-image-2.1` / `qwen-image-2.1-turbo` 自动按 Qwen 编辑协议发送 `images + mask`，支持局部重绘。

@@ -1035,14 +1035,30 @@ assert(result.status === 200, 'compatible qwen mask edit succeeds')
 const qwenEdit = requests.findLast((item) => item.provider === 'custom')
 assert(qwenEdit.path.endsWith('/v1/images/edits'), 'qwen mask uses images/edits')
 assert(qwenEdit.raw.includes('name="images"') && qwenEdit.raw.includes('name="mask"'), 'qwen sends images + mask fields')
+assert(qwenEdit.raw.includes('局部重绘'), 'qwen mask adds local repaint prompt keyword')
 result = await call('/image-studio/generate', {
   method: 'POST',
   body: { provider: 'openai-compatible', prompt: '向外扩图', model: 'qwen-image-2.1-turbo', size: '2K', ratio: '16:9', referenceImages: [reference], referenceMasks: [{ index: 0, dataUrl: reference, outpaint: { left: 128, right: 128, top: 128, bottom: 128 } }] },
 })
 assert(result.status === 200, 'compatible qwen outpaint succeeds')
 const qwenOutpaint = requests.findLast((item) => item.provider === 'custom')
-assert(qwenOutpaint.raw.includes('name="operation"') && qwenOutpaint.raw.includes('outpaint'), 'qwen outpaint sends operation')
+assert(!qwenOutpaint.raw.includes('name="operation"'), 'qwen outpaint relies on prompt auto-detection')
 assert(qwenOutpaint.raw.includes('name="expand_left"') && qwenOutpaint.raw.includes('128'), 'qwen outpaint sends expansion pixels')
+
+// Krea2 edit models share the gateway's prompt-driven mask branch.
+result = await call('/image-studio/setup', {
+  method: 'POST',
+  body: { providerId: 'openai-compatible', schema: 'minimax', model: 'krea2-edit', size: '2K', ratio: '16:9' },
+})
+assert(result.status === 200, 'compatible krea2 setup succeeds')
+result = await call('/image-studio/generate', {
+  method: 'POST',
+  body: { provider: 'openai-compatible', prompt: '把衣服换成红色', model: 'krea2-edit', size: '2K', ratio: '16:9', referenceImages: [reference], referenceMasks: [{ index: 0, dataUrl: reference, whiteDataUrl: reference }] },
+})
+assert(result.status === 200, 'compatible krea2 mask edit succeeds')
+const kreaEdit = requests.findLast((item) => item.provider === 'custom')
+assert(kreaEdit.path.endsWith('/v1/images/edits') && kreaEdit.raw.includes('name="images"') && kreaEdit.raw.includes('name="mask"'), 'krea2 sends images + mask fields')
+assert(kreaEdit.raw.includes('局部重绘'), 'krea2 mask adds local repaint prompt keyword')
 
 result = await call('/image-studio/setup', {
   method: 'POST',
@@ -1206,6 +1222,7 @@ assert(clientSource.includes('is-prompt-tools-toggle') && clientSource.includes(
 assert(clientSource.includes('const updatePromptTools') && clientSource.includes('const applyPromptTools') && clientSource.includes('确认加入') && clientSource.includes('onClick: applyPromptTools'), 'client applies prompt tools only after explicit confirmation')
 assert(clientSource.includes("active.id === 'openai-compatible' && active.promptToolsEnabled === true") && clientSource.includes('is-command-toggle'), 'client gates prompt tools to enabled compatible providers')
 assert(clientSource.includes('renderMaskReference') && clientSource.includes('is-mask-modal') && clientSource.includes('maskDataUrl') && clientSource.includes('body.referenceMasks'), 'client renders local repaint masks and sends transparent mask data')
+assert(clientSource.includes('isKrea2MaskModel') && clientSource.includes('isMaskGatewayModel'), 'client recognizes Qwen and Krea2 mask models')
 assert(clientSource.includes('openReferenceMenu') && clientSource.includes('蒙版编辑') && clientSource.includes('annotateSource') && clientSource.includes('maskSource'), 'client offers annotation and mask editing from reference image context menu')
 
 console.log('\nALL MULTI-PROVIDER SMOKE TESTS PASSED')
