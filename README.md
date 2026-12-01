@@ -2,7 +2,7 @@
 
 DeepSeek Harness 的多服务商生图插件：**Agnes / OpenAI GPT Image / Grok Image / MiniMax H3 / 豆包 Seedream / Gemini Nano Banana / OpenAI 兼容**，每个服务商独立 Key；侧边栏一级页面 + `/image` 对话调用，复用 `open-storyboard-canvas` 的 Agnes 请求契约，并补齐 OpenAI Images 与 Grok Imagine 接口；支持文生图与按服务商上限的参考图生图（Seedream 5.5 / 5.0 Pro 10 张、4.0 14 张）。
 
-当前版本：**v0.40.14** · [CHANGELOG](CHANGELOG.md)
+当前版本：**v0.41.0** · [CHANGELOG](CHANGELOG.md)
 
 ![多服务商生图面板](docs/panel.png)
 
@@ -12,6 +12,7 @@ DeepSeek Harness 的多服务商生图插件：**Agnes / OpenAI GPT Image / Grok
 - **侧边栏一级入口**：与「插件」「自动化任务」「上下文洞察」同级，点击直接打开完整面板。
 - **提示词库**：提示词卡片头部「提示词库」打开弹窗，可选 **NavXD 提示词库**、**GPT-Image2 Gallery**、**UPMA Prompt Atlas**、**ComfyUI**、**手绘风格库** 和 **墨图 AI** 六个来源；**手绘风格库**页面固定显示，未导入资源包时会提示从「导入资源」下载，导入后按风格/版式/配色浏览；UPMA 自动解析 Next.js 页面里的 420 条案例（13 个分类，长提示词从 RSC 分块还原），支持分类/风格/场景筛选、关键词搜索、分页；点卡片可看大图与完整提示词，支持「复制」「填入」「下载图片」「原页」。其他来源只在运行时读取，不打包内容；ComfyUI 资源包默认不随发布包提供，需从「导入资源」安装。
 - **ComfyUI 提示词库**：**3946 条提示词**，由 **397 条风格** + **3549 条情绪卡**组成，按「全部 / 风格 / 情绪卡」分区，并支持分类筛选；分类沿用最初可选 styles 包的 47 个 JSON 文件名口径，共 **21 个分类**（3D渲染 / 动漫 / 卡通 / 漫画 / 封面艺术 / 设计 / 数字绘画 / 素描 / 绘画 / 摄影 / 动漫卡通 / 电影色调 / 插画 / 其他 / 摄影超现模糊感 / 摄影特效冷 / 摄影特效暖 / 摄影哥特和神秘 / 摄影简洁 / 摄影写实 / 摄影超现实）。「分区」固定为「全部 / 风格 / 情绪卡」两个大分类；风格和情绪卡各自使用自己的分类标签筛选，同名分类不会跨区混用。六列紧凑小卡片浏览，几千条也能快速扫过。每条都有完整提示词，点击「填入」直接追加到画面描述。开发仓库保留缩略图版用于调试；发布包默认不含 ComfyUI 提示词或图片资源，请从 GitHub Release 下载 **ComfyUI 标准包（约 83MB，含原图）** 后通过「导入资源」安装。感谢 **黑鹤** 大佬整理，原始资源可由作者处下载：<https://pan.quark.cn/s/8e9f47e61174>。
+- **提示词收藏与工具面板**：提示词库所有卡片右上角都有空心心形收藏按钮，点击后变为素雅红色并可再次点击取消；收藏保存在本机，支持「仅看收藏」。画面描述框右下角向上箭头打开提示词工具面板，可勾选「提示词扩写」追加 `-prompt`、勾选「删除」追加 `-delete`；LoRA 支持手动添加/删除名称，启用后按 `-lora 名称:0.00` 追加，并用 0–1 滑条调整数值，配置会自动保存。
 - **墨图 AI 提示词库**：首次打开时在线读取 <https://motuart.com/prompts> 的 **1104 条 AI 绘画提示词**，按头像、信息图、UI/App、海报、社交、漫画、动漫、产品、摄影、3D/游戏、中式、地图、贴纸、其他 14 个分类浏览，支持分类筛选与关键词搜索；目录缓存 30 分钟，卡片详情按需加载并缓存，图片按原站地址加载，点击「原页」可查看作者原帖。
 - **漫剧生图**：提示词卡片头部新增「漫剧生图」入口，内置 [ganbo-gab/open-storyboard-canvas](https://github.com/ganbo-gab/open-storyboard-canvas) 的 15 条精提示词（5 条分镜、4 条全景、6 条工具），按分组展示，点击「加入提示词」直接追加到画面描述；每条包含标题、说明和完整提示词，来源与原作者在弹窗底部标注。
 - **导入资源**：提示词库和参考图库右上角「导入资源」支持两种方式：从 GitHub 拉取 ZIP 资源包，或导入本地 `manifest.json` / 目录 / ZIP。GitHub 拉取提供「手绘风格库」和「ComfyUI 提示词库」快捷入口；ComfyUI 标准包包含 3946 条提示词与原始示例图（约 83MB），独立放在 GitHub Release（[下载](https://github.com/david-zdw/dsh-image-studio/releases/download/comfyui-pack-v2/comfyui-pack-v2.zip)），发布包不包含该资源，导入后直接填充 ComfyUI 页，不再额外出现独立来源。资源包可作为新的提示词来源或参考图库；也提供 `POST /image-studio/offline/import`、`POST /image-studio/offline/pull` 等接口给外部爬虫/脚本调用。图片保留在本地，不占工作台图片缓存。

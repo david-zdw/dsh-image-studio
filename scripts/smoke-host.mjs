@@ -1155,6 +1155,8 @@ assert(clientSource.includes('is-storyboard-modal') && clientSource.includes('op
 assert(clientSource.includes('grid-template-columns: repeat(5, minmax(0, 1fr))'), 'storyboard dialog uses five cards per row')
 assert(clientSource.includes('is-prompt-grid is-comfyui-grid') && clientSource.includes('repeat(6, minmax(0, 1fr))'), 'client uses a six-column compact grid for ComfyUI prompts')
 assert(clientSource.includes("if (sectionKey === 'base' || sectionKey === 'moodboard')") && clientSource.includes("rows.push(['分类', 'category', promptFilters.categories])"), 'client shows section-scoped category tags for ComfyUI')
+assert(clientSource.includes('is-card-heart') && clientSource.includes('PromptFavoriteButton') && !clientSource.includes('if (!id || !page) return null'), 'client shows favorite hearts on every prompt card')
+assert(clientSource.includes('is-prompt-tools-toggle') && clientSource.includes('is-prompt-tools-popover') && clientSource.includes('buildPromptToolsSuffix') && clientSource.includes("-lora ${lora.name}:") && clientSource.includes("parts.push('-prompt')") && clientSource.includes("parts.push('-delete')"), 'client renders prompt tools, delete option and LoRA controls')
 
 console.log('\nALL MULTI-PROVIDER SMOKE TESTS PASSED')
 server.close()
