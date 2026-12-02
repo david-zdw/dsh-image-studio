@@ -183,13 +183,18 @@ const upstream = http.createServer(async (req, res) => {
     }
     const provider = match[1]
     requests.push({ provider, auth: req.headers.authorization, body, raw, contentType, path: req.url })
+    const seedMatch = body && typeof body.prompt === 'string'
+      ? /(?:^|\s)-seed\s+(\d+)(?=\s|$)/.exec(body.prompt)
+      : null
+    const responsePayload = { data: [{ b64_json: PNG.toString('base64') }] }
+    if (seedMatch) responsePayload.seed = Number(seedMatch[1])
     if (provider === 'grok' && match[2] === 'generations') {
       res.writeHead(200, { 'Content-Type': 'application/json' })
-      res.end(JSON.stringify({ data: [{ b64_json: PNG.toString('base64') }] }))
+      res.end(JSON.stringify(responsePayload))
       return
     }
     res.writeHead(200, { 'Content-Type': 'application/json' })
-    res.end(JSON.stringify({ data: [{ b64_json: PNG.toString('base64') }] }))
+    res.end(JSON.stringify(responsePayload))
     return
   }
   res.writeHead(404).end('not found')
@@ -637,6 +642,15 @@ assert(JSON.stringify(customRequest.body) === JSON.stringify({
   size: '1024x1024',
   response_format: 'b64_json',
 }), 'custom body asks for inline base64, no auto quality')
+
+// Seed returned by a local gateway is kept on the result/history record.
+result = await call('/image-studio/generate', {
+  method: 'POST',
+  body: { provider: 'openai-compatible', prompt: 'a seeded bird -seed 123456', model: 'my-image-model', size: '1024x1024' },
+})
+assert(result.status === 200 && result.json.ok === true && result.json.value.seed === 123456, 'compatible generation preserves returned seed')
+const seededHistory = await call('/image-studio/history')
+assert(seededHistory.status === 200 && seededHistory.json.value.items.some((item) => item.seed === 123456), 'history keeps returned seed')
 
 // /image is a model-facing tool; request parsing and same-conversation editing.
 const toolDef = tools.find((item) => item.name === 'image_studio_generate')
@@ -1224,6 +1238,7 @@ assert(clientSource.includes("active.id === 'openai-compatible' && active.prompt
 assert(clientSource.includes('renderMaskReference') && clientSource.includes('is-mask-modal') && clientSource.includes('maskDataUrl') && clientSource.includes('body.referenceMasks'), 'client renders local repaint masks and sends transparent mask data')
 assert(clientSource.includes('isKrea2MaskModel') && clientSource.includes('isMaskGatewayModel'), 'client recognizes Qwen and Krea2 mask models')
 assert(clientSource.includes('openReferenceMenu') && clientSource.includes('蒙版编辑') && clientSource.includes('annotateSource') && clientSource.includes('maskSource'), 'client offers annotation and mask editing from reference image context menu')
+assert(clientSource.includes('function mergeSeedSuffix') && clientSource.includes("setSeed(event.target.value.replace(/\\D/g, ''))") && clientSource.includes("'复制种子'") && clientSource.includes('seedSupported'), 'client offers a seed field, suffix merge and copy-seed action')
 
 console.log('\nALL MULTI-PROVIDER SMOKE TESTS PASSED')
 server.close()
