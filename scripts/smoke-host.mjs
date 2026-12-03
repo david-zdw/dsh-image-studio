@@ -992,6 +992,20 @@ assert(deletedFile.status === 404, 'delete removes the image file')
 result = await call('/image-studio/history')
 assert(!result.json.value.items.some((item) => item.id === historyItem.id), 'deleted item is gone from history')
 
+// Batch delete keeps history.json and the files on disk in sync.
+result = await call('/image-studio/history')
+const batchItems = result.json.value.items.slice(0, 2)
+assert(batchItems.length === 2, 'history has enough items for batch delete')
+const batchIds = batchItems.map((item) => item.id)
+result = await call('/image-studio/history/delete', { method: 'POST', body: { ids: batchIds } })
+assert(result.status === 200 && result.json.value.deleted === 2, 'batch delete removes multiple history items')
+result = await call('/image-studio/history')
+assert(batchIds.every((id) => !result.json.value.items.some((item) => item.id === id)), 'batch deleted items are gone from history')
+for (const id of batchIds) {
+  const fileResponse = await fetch(new URL(`/image-studio/files/${encodeURIComponent(id)}`, origin))
+  assert(fileResponse.status === 404, 'batch delete removes each image file')
+}
+
 // Selected models persist and drive the panel list; a custom GPT model exposes 4K + ratio.
 result = await call('/image-studio/setup', {
   method: 'POST',
@@ -1232,10 +1246,11 @@ assert(clientSource.includes('grid-template-columns: repeat(5, minmax(0, 1fr))')
 assert(clientSource.includes('is-prompt-grid is-comfyui-grid') && clientSource.includes('repeat(6, minmax(0, 1fr))'), 'client uses a six-column compact grid for ComfyUI prompts')
 assert(clientSource.includes("if (sectionKey === 'base' || sectionKey === 'moodboard')") && clientSource.includes("rows.push(['分类', 'category', promptFilters.categories])"), 'client shows section-scoped category tags for ComfyUI')
 assert(clientSource.includes('is-card-heart') && clientSource.includes('PromptFavoriteButton') && !clientSource.includes('if (!id || !page) return null'), 'client shows favorite hearts on every prompt card')
-assert(clientSource.includes('is-prompt-tools-toggle') && clientSource.includes('is-prompt-tools-popover') && clientSource.includes('buildPromptToolsSuffix') && clientSource.includes('enabledLoras.map((lora) =>') && clientSource.includes('${lora.name}:${Number(lora.value).toFixed(2)}') && clientSource.includes("parts.push('-prompt')") && clientSource.includes("parts.push('-delete')"), 'client renders prompt tools, delete option and LoRA controls')
+assert(clientSource.includes('is-prompt-tools-toggle') && clientSource.includes('is-prompt-tools-dialog') && clientSource.includes('buildPromptToolsSuffix') && clientSource.includes('enabledLoras.map((lora) =>') && clientSource.includes('${lora.name}:${Number(lora.value).toFixed(2)}') && clientSource.includes("parts.push('-prompt')") && clientSource.includes("parts.push('-delete')"), 'client renders prompt tools, delete option and LoRA controls')
 assert(clientSource.includes('const updatePromptTools') && clientSource.includes('const applyPromptTools') && clientSource.includes('确认加入') && clientSource.includes('onClick: applyPromptTools'), 'client applies prompt tools only after explicit confirmation')
 assert(clientSource.includes("active.id === 'openai-compatible' && active.promptToolsEnabled === true") && clientSource.includes('is-command-toggle'), 'client gates prompt tools to enabled compatible providers')
-assert(clientSource.includes('max-height: min(52vh, 420px)') && clientSource.includes('.is-lora-list { display: flex; flex: 1 1 auto;') && clientSource.includes('.is-prompt-tools-actions { display: flex; flex: none;'), 'prompt tools popover keeps header and actions fixed')
+assert(clientSource.includes('.is-prompt-tools-dialog') && clientSource.includes('max-height: min(80vh, 560px)') && clientSource.includes('.is-lora-list { display: flex; flex: 1 1 auto;') && clientSource.includes('.is-prompt-tools-actions { display: flex; flex: none;') && clientSource.includes('promptToolsDialog'), 'prompt tools dialog escapes the page clipping and keeps header and actions fixed')
+assert(clientSource.includes('openOutputDirectory') && clientSource.includes('批量选择') && clientSource.includes('deleteSelectedHistory') && clientSource.includes('is-thumb-select'), 'client offers output folder opening and multi-select history deletion')
 assert(clientSource.includes('renderMaskReference') && clientSource.includes('is-mask-modal') && clientSource.includes('maskDataUrl') && clientSource.includes('body.referenceMasks'), 'client renders local repaint masks and sends transparent mask data')
 assert(clientSource.includes('isKrea2MaskModel') && clientSource.includes('isMaskGatewayModel'), 'client recognizes Qwen and Krea2 mask models')
 assert(clientSource.includes('openReferenceMenu') && clientSource.includes('蒙版编辑') && clientSource.includes('annotateSource') && clientSource.includes('maskSource'), 'client offers annotation and mask editing from reference image context menu')
