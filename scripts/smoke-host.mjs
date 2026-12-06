@@ -1006,6 +1006,17 @@ for (const id of batchIds) {
   assert(fileResponse.status === 404, 'batch delete removes each image file')
 }
 
+// History is intentionally unbounded: generate enough records to cross the old 80-item cap.
+for (let i = 0; i < 82; i += 1) {
+  const generated = await call('/image-studio/generate', {
+    method: 'POST',
+    body: { provider: 'openai', prompt: `history retention ${i}`, model: 'gpt-image-1.5', size: '1K' },
+  })
+  assert(generated.status === 200, `history retention generation ${i} succeeds`)
+}
+result = await call('/image-studio/history')
+assert(result.json.value.items.length > 80, 'history retains more than the old 80-item limit')
+
 // Selected models persist and drive the panel list; a custom GPT model exposes 4K + ratio.
 result = await call('/image-studio/setup', {
   method: 'POST',
