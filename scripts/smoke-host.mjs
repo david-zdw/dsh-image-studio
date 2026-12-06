@@ -1266,6 +1266,7 @@ assert(clientSource.includes('renderMaskReference') && clientSource.includes('is
 assert(clientSource.includes('isKrea2MaskModel') && clientSource.includes('isMaskGatewayModel'), 'client recognizes Qwen and Krea2 mask models')
 assert(clientSource.includes('openReferenceMenu') && clientSource.includes('蒙版编辑') && clientSource.includes('annotateSource') && clientSource.includes('maskSource'), 'client offers annotation and mask editing from reference image context menu')
 assert(clientSource.includes('function mergeSeedSuffix') && clientSource.includes('--?seed') && clientSource.includes('[:：=]') && clientSource.includes("setSeed(event.target.value.replace(/\\D/g, ''))") && clientSource.includes("'复制种子'") && clientSource.includes('seedSupported'), 'client offers a seed field, suffix merge and copy-seed action')
+assert(clientSource.includes('References are sent at their native pixel size') && !clientSource.includes('const max = 1536') && clientSource.includes('const max = 8192'), 'client preserves native reference dimensions instead of capping at 1536px')
 
 console.log('\nALL MULTI-PROVIDER SMOKE TESTS PASSED')
 server.close()
