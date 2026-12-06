@@ -1219,6 +1219,7 @@ globalThis.window = {
 await import('../lib/client.js')
 assert(loadedFactory && loadedFactory.id === 'dsh-image-studio-workbench' && typeof loadedFactory.factory === 'function', 'client bundle registers with __ModuleLoader__')
 const clientSource = await fs.readFile(new URL('../lib/client.js', import.meta.url), 'utf8')
+const hostSource = await fs.readFile(new URL('../lib/index.js', import.meta.url), 'utf8')
 assert(clientSource.includes('is-btn-annotate') && clientSource.includes('标注编辑'), 'client registers top-right annotation edit button')
 assert(clientSource.includes('renderAnnotatedReference') && clientSource.includes('is-annotate-layer'), 'client includes numbered bubble canvas burner and overlay')
 assert(clientSource.includes('is-annotate-title') && clientSource.includes('is-annotate-foot-hint') && clientSource.includes('is-annotate-head-actions'), 'client styles the annotation editor header, hint and actions')
@@ -1267,6 +1268,7 @@ assert(clientSource.includes('isKrea2MaskModel') && clientSource.includes('isMas
 assert(clientSource.includes('openReferenceMenu') && clientSource.includes('蒙版编辑') && clientSource.includes('annotateSource') && clientSource.includes('maskSource'), 'client offers annotation and mask editing from reference image context menu')
 assert(clientSource.includes('function mergeSeedSuffix') && clientSource.includes('--?seed') && clientSource.includes('[:：=]') && clientSource.includes("setSeed(event.target.value.replace(/\\D/g, ''))") && clientSource.includes("'复制种子'") && clientSource.includes('seedSupported'), 'client offers a seed field, suffix merge and copy-seed action')
 assert(clientSource.includes('References are sent at their native pixel size') && !clientSource.includes('const max = 1536') && clientSource.includes('const max = 8192'), 'client preserves native reference dimensions instead of capping at 1536px')
+assert(hostSource.includes('focusOutputDirWindow') && hostSource.includes('AttachThreadInput') && hostSource.includes('BringWindowToTop') && hostSource.includes('SetForegroundWindow'), 'host foregrounds the existing output folder window')
 
 console.log('\nALL MULTI-PROVIDER SMOKE TESTS PASSED')
 server.close()
