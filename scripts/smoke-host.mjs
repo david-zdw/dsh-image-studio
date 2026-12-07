@@ -117,11 +117,17 @@ const upstream = http.createServer(async (req, res) => {
     const userText = body && Array.isArray(body.messages) && body.messages[1]
       ? String(body.messages[1].content || '')
       : ''
+    const systemText = body && Array.isArray(body.messages) && body.messages[0]
+      ? String(body.messages[0].content || '')
+      : ''
+    const translated = /提示词翻译/.test(systemText)
+      ? (/翻译成英文/.test(systemText) ? 'A girl walking by the sea at dusk.' : '海边散步的女孩。')
+      : ''
     res.writeHead(200, { 'Content-Type': 'application/json' })
     res.end(JSON.stringify({
       choices: [{
         message: {
-          content: `画面目标\n${userText}的结构化扩写。\n\n主体\n一位海边散步的女孩。\n\n场景与环境\n傍晚的海岸。\n\n构图与镜头\n中景，低机位。\n\n光线与色彩\n暖色逆光。\n\n风格与质感\n电影写真。\n\n细节与限制\n保持自然肤色。\n\n画面文字\n无\n\n参考图角色\n图 1 提供人物身份。\n\n需要保留\n人物五官和服装。\n\n只修改\n背景替换为海边。`,
+          content: translated || `画面目标\n${userText}的结构化扩写。\n\n主体\n一位海边散步的女孩。\n\n场景与环境\n傍晚的海岸。\n\n构图与镜头\n中景，低机位。\n\n光线与色彩\n暖色逆光。\n\n风格与质感\n电影写真。\n\n细节与限制\n保持自然肤色。\n\n画面文字\n无\n\n参考图角色\n图 1 提供人物身份。\n\n需要保留\n人物五官和服装。\n\n只修改\n背景替换为海边。`,
         },
       }],
     }))
@@ -434,6 +440,14 @@ assert(expansionRequest && expansionRequest.body.model === 'test-chat' && expans
 assert(/固定小标题/.test(expansionRequest.body.messages[0].content) && /Qwen Image/.test(expansionRequest.body.messages[0].content), 'prompt expansion selects the target model style prompt')
 result = await call('/image-studio/prompt-expand', { method: 'POST', body: { prompt: '   ' } })
 assert(result.status === 422 && /请先输入/.test(result.json.error.message), 'prompt expansion rejects empty prompt')
+result = await call('/image-studio/prompt-translate', { method: 'POST', body: { prompt: '海边女孩，参考图1换背景' } })
+assert(result.status === 200 && result.json.value.direction === 'en' && result.json.value.prompt === 'A girl walking by the sea at dusk.', 'prompt translation auto-detects Chinese and translates to English')
+const translationRequest = requests.filter((item) => item.provider === 'prompt-expansion').at(-1)
+assert(translationRequest && /提示词翻译/.test(translationRequest.body.messages[0].content) && /翻译成英文/.test(translationRequest.body.messages[0].content), 'prompt translation sends an English translation prompt')
+result = await call('/image-studio/prompt-translate', { method: 'POST', body: { prompt: 'a girl walking by the sea' } })
+assert(result.status === 200 && result.json.value.direction === 'zh' && result.json.value.prompt === '海边散步的女孩。', 'prompt translation auto-detects English and translates to Chinese')
+result = await call('/image-studio/prompt-translate', { method: 'POST', body: { prompt: '   ' } })
+assert(result.status === 422 && /请先输入/.test(result.json.error.message), 'prompt translation rejects empty prompt')
 
 // Relay-style Seedream 5.0 Pro aliases must get the 5.x size whitelist too.
 result = await call('/image-studio/setup', {
@@ -1320,9 +1334,10 @@ assert(clientSource.includes('.is-prompt-tools-dialog') && clientSource.includes
 assert(clientSource.includes('const refreshForm = React.useCallback') && clientSource.includes('refreshForm()') && !clientSource.includes("}, '刷新')"), 'client automatically clears prompt references and seed after a successful generation')
 assert(clientSource.includes('openOutputDirectory') && clientSource.includes('批量选择') && clientSource.includes('deleteSelectedHistory') && clientSource.includes('is-thumb-select'), 'client offers output folder opening and multi-select history deletion')
 assert(clientSource.includes('renderMaskReference') && clientSource.includes('is-mask-modal') && clientSource.includes('maskDataUrl') && clientSource.includes('body.referenceMasks'), 'client renders local repaint masks and sends transparent mask data')
-assert(clientSource.includes('is-prompt-expand-btn') && clientSource.includes('const expandPrompt = React.useCallback') && clientSource.includes("api('/prompt-expand'") && clientSource.includes('提示词扩写'), 'client renders prompt expansion button and calls the host endpoint')
+assert(clientSource.includes('is-prompt-expand-btn') && clientSource.includes('is-prompt-icon-btn') && clientSource.includes('penIcon') && clientSource.includes('const expandPrompt = React.useCallback') && clientSource.includes("api('/prompt-expand'") && clientSource.includes('提示词扩写'), 'client renders prompt expansion icon button and calls the host endpoint')
+assert(clientSource.includes('is-prompt-translate-btn') && clientSource.includes('translateIcon') && clientSource.includes('const translatePrompt = React.useCallback') && clientSource.includes("api('/prompt-translate'"), 'client renders prompt translation icon button and calls the host endpoint')
 assert(clientSource.includes('is-expansion-block') && clientSource.includes('setupExpansion') && clientSource.includes('promptExpansion.apiKey') && clientSource.includes('扩写模型'), 'client renders independent prompt expansion settings')
-assert(hostSource.includes('function buildPromptExpansionSystemPrompt') && hostSource.includes('function expandPrompt') && hostSource.includes("ENDPOINTS.promptExpand") && hostSource.includes('参考图角色'), 'host builds structured prompt expansion requests and masks the expansion key')
+assert(hostSource.includes('function buildPromptExpansionSystemPrompt') && hostSource.includes('function expandPrompt') && hostSource.includes('function translatePrompt') && hostSource.includes("ENDPOINTS.promptExpand") && hostSource.includes("ENDPOINTS.promptTranslate") && hostSource.includes('参考图角色'), 'host builds structured prompt expansion and translation requests and masks the expansion key')
 assert(clientSource.includes('isKrea2MaskModel') && clientSource.includes('isMaskGatewayModel'), 'client recognizes Qwen and Krea2 mask models')
 assert(clientSource.includes('openReferenceMenu') && clientSource.includes('蒙版编辑') && clientSource.includes('annotateSource') && clientSource.includes('maskSource'), 'client offers annotation and mask editing from reference image context menu')
 assert(clientSource.includes('function mergeSeedSuffix') && clientSource.includes('--?seed') && clientSource.includes('[:：=]') && clientSource.includes("setSeed(event.target.value.replace(/\\D/g, ''))") && clientSource.includes("'复制种子'") && clientSource.includes('seedSupported'), 'client offers a seed field, suffix merge and copy-seed action')
