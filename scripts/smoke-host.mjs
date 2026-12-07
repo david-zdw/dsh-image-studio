@@ -102,6 +102,32 @@ const upstream = http.createServer(async (req, res) => {
     return
   }
   const seedreamMatch = /^\/seedream\/api\/v3\/images\/generations$/.exec(req.url || '')
+  if (req.method === 'POST' && req.url === '/prompt-expand/v1/chat/completions') {
+    const chunks = []
+    for await (const chunk of req) chunks.push(chunk)
+    const raw = Buffer.concat(chunks).toString('utf8')
+    let body = null
+    try { body = JSON.parse(raw) } catch { body = null }
+    requests.push({ provider: 'prompt-expansion', auth: req.headers.authorization, body, raw, contentType: req.headers['content-type'], path: req.url })
+    if (body && body.model === 'force-expansion-error') {
+      res.writeHead(500, { 'Content-Type': 'application/json' })
+      res.end(JSON.stringify({ error: { message: '扩展模型临时失败' } }))
+      return
+    }
+    const userText = body && Array.isArray(body.messages) && body.messages[1]
+      ? String(body.messages[1].content || '')
+      : ''
+    res.writeHead(200, { 'Content-Type': 'application/json' })
+    res.end(JSON.stringify({
+      choices: [{
+        message: {
+          content: `画面目标\n${userText}的结构化扩写。\n\n主体\n一位海边散步的女孩。\n\n场景与环境\n傍晚的海岸。\n\n构图与镜头\n中景，低机位。\n\n光线与色彩\n暖色逆光。\n\n风格与质感\n电影写真。\n\n细节与限制\n保持自然肤色。\n\n画面文字\n无\n\n参考图角色\n图 1 提供人物身份。\n\n需要保留\n人物五官和服装。\n\n只修改\n背景替换为海边。`,
+        },
+      }],
+    }))
+    return
+  }
+
   if (req.method === 'POST' && seedreamMatch) {
     const chunks = []
     for await (const chunk of req) chunks.push(chunk)
@@ -379,6 +405,35 @@ assert(result.json.value.providers.filter((item) => item.configured).length === 
 result = await call('/image-studio/setup', { method: 'POST', body: { providerId: 'openai-compatible', promptToolsEnabled: true } })
 assert(result.status === 200 && result.json.value.providers.find((item) => item.id === 'openai-compatible').promptToolsEnabled === true, 'compatible prompt tools flag saves')
 assert(result.json.value.providers.filter((item) => item.placeholder).length === 0, 'no placeholder providers remain')
+result = await call('/image-studio/setup', {
+  method: 'POST',
+  body: {
+    promptExpansion: {
+      baseUrl: `http://127.0.0.1:${port}/prompt-expand`,
+      endpointPath: '/v1/chat/completions',
+      model: 'test-chat',
+      apiKey: 'sk-smoke-expansion-key',
+    },
+  },
+})
+assert(result.status === 200 && result.json.value.promptExpansion.configured === true, 'prompt expansion config saves')
+assert(result.json.value.promptExpansion.baseUrl === `http://127.0.0.1:${port}/prompt-expand`, 'prompt expansion base url saves')
+assert(result.json.value.promptExpansion.model === 'test-chat' && result.json.value.promptExpansion.masked !== 'sk-smoke-expansion-key', 'prompt expansion model and masked key are exposed safely')
+result = await call('/image-studio/prompt-expand', {
+  method: 'POST',
+  body: {
+    prompt: '海边女孩，参考图1换背景',
+    target: 'openai-compatible',
+    targetModel: 'qwen-image-2.1',
+    hasReferenceImages: true,
+  },
+})
+assert(result.status === 200 && /参考图角色/.test(result.json.value.prompt) && /图 1/.test(result.json.value.prompt), 'prompt expansion returns structured non-json text')
+const expansionRequest = requests.find((item) => item.provider === 'prompt-expansion')
+assert(expansionRequest && expansionRequest.body.model === 'test-chat' && expansionRequest.auth === 'Bearer sk-smoke-expansion-key', 'prompt expansion sends configured chat completion request')
+assert(/固定小标题/.test(expansionRequest.body.messages[0].content) && /Qwen Image/.test(expansionRequest.body.messages[0].content), 'prompt expansion selects the target model style prompt')
+result = await call('/image-studio/prompt-expand', { method: 'POST', body: { prompt: '   ' } })
+assert(result.status === 422 && /请先输入/.test(result.json.error.message), 'prompt expansion rejects empty prompt')
 
 // Relay-style Seedream 5.0 Pro aliases must get the 5.x size whitelist too.
 result = await call('/image-studio/setup', {
@@ -1265,6 +1320,9 @@ assert(clientSource.includes('.is-prompt-tools-dialog') && clientSource.includes
 assert(clientSource.includes('const refreshForm = React.useCallback') && clientSource.includes('refreshForm()') && !clientSource.includes("}, '刷新')"), 'client automatically clears prompt references and seed after a successful generation')
 assert(clientSource.includes('openOutputDirectory') && clientSource.includes('批量选择') && clientSource.includes('deleteSelectedHistory') && clientSource.includes('is-thumb-select'), 'client offers output folder opening and multi-select history deletion')
 assert(clientSource.includes('renderMaskReference') && clientSource.includes('is-mask-modal') && clientSource.includes('maskDataUrl') && clientSource.includes('body.referenceMasks'), 'client renders local repaint masks and sends transparent mask data')
+assert(clientSource.includes('is-prompt-expand-btn') && clientSource.includes('const expandPrompt = React.useCallback') && clientSource.includes("api('/prompt-expand'") && clientSource.includes('提示词扩写'), 'client renders prompt expansion button and calls the host endpoint')
+assert(clientSource.includes('is-expansion-block') && clientSource.includes('setupExpansion') && clientSource.includes('promptExpansion.apiKey') && clientSource.includes('扩写模型'), 'client renders independent prompt expansion settings')
+assert(hostSource.includes('function buildPromptExpansionSystemPrompt') && hostSource.includes('function expandPrompt') && hostSource.includes("ENDPOINTS.promptExpand") && hostSource.includes('参考图角色'), 'host builds structured prompt expansion requests and masks the expansion key')
 assert(clientSource.includes('isKrea2MaskModel') && clientSource.includes('isMaskGatewayModel'), 'client recognizes Qwen and Krea2 mask models')
 assert(clientSource.includes('openReferenceMenu') && clientSource.includes('蒙版编辑') && clientSource.includes('annotateSource') && clientSource.includes('maskSource'), 'client offers annotation and mask editing from reference image context menu')
 assert(clientSource.includes('function mergeSeedSuffix') && clientSource.includes('--?seed') && clientSource.includes('[:：=]') && clientSource.includes("setSeed(event.target.value.replace(/\\D/g, ''))") && clientSource.includes("'复制种子'") && clientSource.includes('seedSupported'), 'client offers a seed field, suffix merge and copy-seed action')
