@@ -437,7 +437,7 @@ result = await call('/image-studio/prompt-expand', {
 assert(result.status === 200 && /参考图角色/.test(result.json.value.prompt) && /图 1/.test(result.json.value.prompt), 'prompt expansion returns structured non-json text')
 const expansionRequest = requests.find((item) => item.provider === 'prompt-expansion')
 assert(expansionRequest && expansionRequest.body.model === 'test-chat' && expansionRequest.auth === 'Bearer sk-smoke-expansion-key', 'prompt expansion sends configured chat completion request')
-assert(/固定小标题/.test(expansionRequest.body.messages[0].content) && /Qwen Image/.test(expansionRequest.body.messages[0].content), 'prompt expansion selects the target model style prompt')
+assert(/固定小标题/.test(expansionRequest.body.messages[0].content) && /Qwen Image/.test(expansionRequest.body.messages[0].content) && /不要写成写实皮肤/.test(expansionRequest.body.messages[0].content), 'prompt expansion selects the target model style prompt and guards style consistency')
 result = await call('/image-studio/prompt-expand', { method: 'POST', body: { prompt: '   ' } })
 assert(result.status === 422 && /请先输入/.test(result.json.error.message), 'prompt expansion rejects empty prompt')
 result = await call('/image-studio/prompt-translate', { method: 'POST', body: { prompt: '海边女孩，参考图1换背景' } })
