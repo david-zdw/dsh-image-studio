@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.46.2 — 2026-12-10
+
+- 修复 Gemini Nano Banana 走 one2api 等 OpenAI 兼容中转时忽略尺寸的问题：在请求体中同时发送 Gemini 原生的 `image_size`（1K/2K/4K）和 `aspect_ratio`，保留 `size` 兼容普通 OpenAI 图片模型。
+- 实测 one2api 的 `gemini-nano-banana-3-image` 在 2K + 16:9 下返回 2720×1530，不再回 1K 竖图。
+
 ## v0.46.1 — 2026-12-07
 
 - 提示词扩写增加风格一致性约束：先识别动漫/插画/写实/摄影等原风格，新增的光线、材质、肤质、镜头和渲染词必须与之一致，避免动漫风格冒出写实皮肤或写实照片冒出卡通质感。

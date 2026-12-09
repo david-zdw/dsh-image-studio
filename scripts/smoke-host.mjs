@@ -695,6 +695,23 @@ assert(nanobananaOpenAiRequest.body.model === 'gemini-2.5-flash-image', 'nanoban
 assert(nanobananaOpenAiRequest.body.prompt === 'a car', 'nanobanana openai uses prompt')
 assert(nanobananaOpenAiRequest.body.n === 1, 'nanobanana openai uses images n=1')
 assert(nanobananaOpenAiRequest.body.size === '1024x1024', 'nanobanana openai maps 1K 1:1 size')
+assert(nanobananaOpenAiRequest.body.image_size === '1K', 'nanobanana openai sends the Gemini image_size tier')
+assert(nanobananaOpenAiRequest.body.aspect_ratio === '1:1', 'nanobanana openai sends the Gemini aspect_ratio')
+result = await call('/image-studio/generate', {
+  method: 'POST',
+  body: {
+    provider: 'nanobanana',
+    prompt: 'a 2k cover',
+    model: 'gemini-nano-banana-3-image',
+    size: '2K',
+    ratio: '16:9',
+  },
+})
+assert(result.status === 200 && result.json.ok === true, 'nanobanana 3 openai generate')
+const nanobanana3Request = requests.findLast((item) => item.provider === 'nanobanana-openai')
+assert(nanobanana3Request.body.size === '2048x1152', 'nanobanana 3 maps 2K 16:9 pixel size')
+assert(nanobanana3Request.body.image_size === '2K', 'nanobanana 3 sends 2K image_size')
+assert(nanobanana3Request.body.aspect_ratio === '16:9', 'nanobanana 3 sends 16:9 aspect_ratio')
 
 // Custom OpenAI-compatible body + key.
 result = await call('/image-studio/generate', {
