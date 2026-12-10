@@ -723,6 +723,20 @@ result = await call('/image-studio/generate', {
   method: 'POST',
   body: {
     provider: 'nanobanana',
+    prompt: 'layer merge keeps the stored pixel size',
+    model: 'gemini-nano-banana-3-image',
+    size: '2048x1152',
+    ratio: '16:9',
+  },
+})
+assert(result.status === 200 && result.json.ok === true, 'layer pixel size generate succeeds')
+const layerPixelSizeRequest = requests.findLast((item) => item.provider === 'nanobanana-openai')
+assert(layerPixelSizeRequest.body.size === '2048x1152', 'layer pixel size keeps 2048x1152')
+assert(layerPixelSizeRequest.body.image_size === '2K', 'layer pixel size recovers the 2K tier')
+result = await call('/image-studio/generate', {
+  method: 'POST',
+  body: {
+    provider: 'nanobanana',
     prompt: 'multi-layer decomposition',
     model: 'gemini-nano-banana-3-image',
     size: '2K',
@@ -1420,6 +1434,7 @@ assert(clientSource.includes('References are sent at their native pixel size') &
 assert(clientSource.includes('function resultLayers') && clientSource.includes('const openLayerEditor =') && clientSource.includes('is-layer-editor') && clientSource.includes('导出合成图') && clientSource.includes('图层编辑'), 'client renders multi-layer stacks and the layer editor')
 assert(clientSource.includes('layerEditNotes') && clientSource.includes("layerEditMode === 'merge'") && clientSource.includes("layerMode: 'single'") && clientSource.includes("outputFormat: 'png'") && hostSource.includes('function replaceHistoryLayer') && hostSource.includes("body.layerMode === 'single'"), 'layer editor supports single-layer replacement and per-layer merge notes')
 assert(clientSource.includes('--is-layer-aspect') && clientSource.includes('aspect-ratio: var(--is-layer-aspect, 16 / 9)'), 'layer result preview follows the generated canvas aspect ratio')
+assert(clientSource.includes('.is-canvas .is-layer-view img:hover') && clientSource.includes('box-shadow: none; transition: box-shadow .2s ease, transform .2s ease'), 'layer result shadow appears only on hover')
 assert(hostSource.includes('LAYER_MERGE_TIMEOUT_MS = 900_000') && hostSource.includes("body.layerMode === 'merge'") && hostSource.includes('Math.max(configuredTimeoutMs, LAYER_MERGE_TIMEOUT_MS)'), 'multi-layer merge gets a longer host timeout')
 assert(hostSource.includes('focusOutputDirWindow') && hostSource.includes('AttachThreadInput') && hostSource.includes('BringWindowToTop') && hostSource.includes('SetForegroundWindow'), 'host foregrounds the existing output folder window')
 
