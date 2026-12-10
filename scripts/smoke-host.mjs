@@ -1419,6 +1419,8 @@ assert(clientSource.includes('function mergeSeedSuffix') && clientSource.include
 assert(clientSource.includes('References are sent at their native pixel size') && !clientSource.includes('const max = 1536') && clientSource.includes('const max = 8192'), 'client preserves native reference dimensions instead of capping at 1536px')
 assert(clientSource.includes('function resultLayers') && clientSource.includes('const openLayerEditor =') && clientSource.includes('is-layer-editor') && clientSource.includes('导出合成图') && clientSource.includes('图层编辑'), 'client renders multi-layer stacks and the layer editor')
 assert(clientSource.includes('layerEditNotes') && clientSource.includes("layerEditMode === 'merge'") && clientSource.includes("layerMode: 'single'") && clientSource.includes("outputFormat: 'png'") && hostSource.includes('function replaceHistoryLayer') && hostSource.includes("body.layerMode === 'single'"), 'layer editor supports single-layer replacement and per-layer merge notes')
+assert(clientSource.includes('--is-layer-aspect') && clientSource.includes('aspect-ratio: var(--is-layer-aspect, 16 / 9)'), 'layer result preview follows the generated canvas aspect ratio')
+assert(hostSource.includes('LAYER_MERGE_TIMEOUT_MS = 900_000') && hostSource.includes("body.layerMode === 'merge'") && hostSource.includes('Math.max(configuredTimeoutMs, LAYER_MERGE_TIMEOUT_MS)'), 'multi-layer merge gets a longer host timeout')
 assert(hostSource.includes('focusOutputDirWindow') && hostSource.includes('AttachThreadInput') && hostSource.includes('BringWindowToTop') && hostSource.includes('SetForegroundWindow'), 'host foregrounds the existing output folder window')
 
 console.log('\nALL MULTI-PROVIDER SMOKE TESTS PASSED')
