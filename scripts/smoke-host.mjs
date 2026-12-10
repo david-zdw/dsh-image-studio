@@ -1436,6 +1436,7 @@ assert(clientSource.includes('layerEditNotes') && clientSource.includes("layerEd
 assert(clientSource.includes('--is-layer-aspect') && clientSource.includes('aspect-ratio: var(--is-layer-aspect, 16 / 9)'), 'layer result preview follows the generated canvas aspect ratio')
 assert(clientSource.includes('.is-layer-stage img { width: 100%; height: 100%;'), 'layer editor preview keeps every layer at the same display size')
 assert(clientSource.includes('display: flex; flex-wrap: wrap; align-content: center; justify-content: center;') && clientSource.includes('gap: 10px; overflow: auto; padding: 12px;'), 'expanded layers use compact uniform frame spacing')
+assert(clientSource.includes("width: min(100%, 1100px); height: auto; max-height: 100%;") && clientSource.includes('width: 100%; height: auto; display: flex;'), 'collapsed and expanded layer frames share the same width footprint')
 assert(clientSource.includes('filter: drop-shadow(0 8px 20px rgba(0,0,0,.16))') && !clientSource.includes('0 14px 44px rgba(0,0,0,.24)'), 'collapsed layer stack uses one subtle hover shadow')
 assert(hostSource.includes('LAYER_MERGE_TIMEOUT_MS = 900_000') && hostSource.includes("body.layerMode === 'merge'") && hostSource.includes('Math.max(configuredTimeoutMs, LAYER_MERGE_TIMEOUT_MS)'), 'multi-layer merge gets a longer host timeout')
 assert(hostSource.includes('focusOutputDirWindow') && hostSource.includes('AttachThreadInput') && hostSource.includes('BringWindowToTop') && hostSource.includes('SetForegroundWindow'), 'host foregrounds the existing output folder window')
