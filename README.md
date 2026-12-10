@@ -2,20 +2,20 @@
 
 DeepSeek Harness 的多服务商生图插件：**Agnes / OpenAI GPT Image / Grok Image / MiniMax H3 / 豆包 Seedream / Gemini Nano Banana / OpenAI 兼容**，每个服务商独立 Key；侧边栏一级页面 + `/image` 对话调用，复用 `open-storyboard-canvas` 的 Agnes 请求契约，并补齐 OpenAI Images 与 Grok Imagine 接口；支持文生图与按服务商上限的参考图生图（Seedream 5.5 / 5.0 Pro 10 张、4.0 14 张）。
 
-当前版本：**v0.47.5** · [CHANGELOG](CHANGELOG.md)
+当前版本：**v0.48.0** · [CHANGELOG](CHANGELOG.md)
 
 ![多服务商生图面板](docs/panel.png)
 
 ## 功能
 
-- **七个服务商入口，各自独立 Key**：Agnes / GPT / Grok / MiniMax / 豆包 Seedream / Gemini / 自定义兼容接口，互不回退、互不覆盖；Key 只保存在本机插件目录。主面板只显示已配置 Key 的服务商，按 Agnes 到兼容接口的顺序自适应展开，「配置」按钮固定在右侧；全部未配置时提示先配置一个 API Key。Seedream 5.5 / 5.0 Pro 支持 1K/1.5K/2K 档位与最多 10 张参考图，4.0 支持 1K/2K/4K 与最多 14 张；Gemini 支持原生 `generateContent` 或 OpenAI 兼容 `/v1/images/generations` 两种协议，最多 5 张参考图。
+- **七个服务商入口，各自独立 Key**：Agnes / GPT / Grok / MiniMax / 豆包 Seedream / Gemini / 自定义兼容接口，互不回退、互不覆盖；Key 只保存在本机插件目录。主面板只显示已配置 Key 的服务商，按 Agnes 到兼容接口的顺序自适应展开，「配置」按钮固定在右侧；全部未配置时提示先配置一个 API Key。Seedream 5.5 / 5.0 Pro 支持 1K/1.5K/2K 档位与最多 10 张参考图，4.0 支持 1K/2K/4K 与最多 14 张；Gemini 支持原生 `generateContent` 或 OpenAI 兼容 `/v1/images/generations` 两种协议，最多 8 张参考图。
 - **侧边栏一级入口**：与「插件」「自动化任务」「上下文洞察」同级，点击直接打开完整面板。
 - **提示词库**：提示词卡片头部「提示词库」打开弹窗，可选 **NavXD 提示词库**、**GPT-Image2 Gallery**、**UPMA Prompt Atlas**、**ComfyUI**、**手绘风格库** 和 **墨图 AI** 六个来源；**手绘风格库**页面固定显示，未导入资源包时会提示从「导入资源」下载，导入后按风格/版式/配色浏览；UPMA 自动解析 Next.js 页面里的 420 条案例（13 个分类，长提示词从 RSC 分块还原），支持分类/风格/场景筛选、关键词搜索、分页；点卡片可看大图与完整提示词，支持「复制」「填入」「下载图片」「原页」。其他来源只在运行时读取，不打包内容；ComfyUI 资源包默认不随发布包提供，需从「导入资源」安装。
 - **ComfyUI 提示词库**：**3946 条提示词**，由 **397 条风格** + **3549 条情绪卡**组成，按「全部 / 风格 / 情绪卡」分区，并支持分类筛选；分类沿用最初可选 styles 包的 47 个 JSON 文件名口径，共 **21 个分类**（3D渲染 / 动漫 / 卡通 / 漫画 / 封面艺术 / 设计 / 数字绘画 / 素描 / 绘画 / 摄影 / 动漫卡通 / 电影色调 / 插画 / 其他 / 摄影超现模糊感 / 摄影特效冷 / 摄影特效暖 / 摄影哥特和神秘 / 摄影简洁 / 摄影写实 / 摄影超现实）。「分区」固定为「全部 / 风格 / 情绪卡」两个大分类；风格和情绪卡各自使用自己的分类标签筛选，同名分类不会跨区混用。六列紧凑小卡片浏览，几千条也能快速扫过。每条都有完整提示词，点击「填入」直接追加到画面描述。开发仓库保留缩略图版用于调试；发布包默认不含 ComfyUI 提示词或图片资源，请从 GitHub Release 下载 **ComfyUI 标准包（约 83MB，含原图）** 后通过「导入资源」安装。感谢 **黑鹤** 大佬整理，原始资源可由作者处下载：<https://pan.quark.cn/s/8e9f47e61174>。
 - **提示词收藏与工具面板**：提示词库所有卡片右上角都有空心心形收藏按钮，点击后变为素雅红色并可再次点击取消；收藏保存在本机，支持「仅看收藏」。画面描述框右下角向上箭头打开提示词工具弹窗（固定于视口内，不会被页面裁切），可勾选「提示词扩写」追加 `-prompt`、勾选「删除」追加 `-delete`；勾选只改面板预览，点底部「确认加入」后才写入画面描述。LoRA 支持手动添加/删除名称，启用后按单个 `-lora 名称1:0.00 名称2:0.00` 追加（多个同时勾选会合并为一个 `-lora` 参数），并用 0–1 滑条调整数值，配置会自动保存。该工具面板仅在「OpenAI 兼容接口」配置页勾选「启用提示词命令」后显示，其他服务商不显示。
 - **提示词扩写 / 翻译**：画面描述框右下角新增笔形「提示词扩写」和双语「翻译」两个图标按钮，通过配置页单独接入的 OpenAI 兼容 `chat/completions` 大模型，把当前描述扩写成「画面目标 / 主体 / 场景与环境 / 构图与镜头 / 光线与色彩 / 风格与质感 / 细节与限制 / 画面文字」结构的中文提示词；扩写完成后直接覆写画面描述。翻译按钮自动识别中英文：中文译成英文，英文译成中文。扩写接口与生图服务商独立，可配置 Base URL、接口路径、模型和 Key；扩写时会先识别原风格，补全的光线、材质、肤质和镜头必须与原风格一致，不会给动漫/插画硬加写实皮肤，也不会给写实照片硬加卡通质感；没有参考图时侧重完整画面生成，有参考图时额外写明参考图角色和只修改范围。
 - **局部重绘与参考图右键编辑**：结果图和查看大图都有「局部重绘」，可用画笔、矩形或圆形涂抹蒙版，也支持把矩形画到图片外扩图；确认后自动放回参考图。上传的参考图右键可直接选择「标注编辑」或「蒙版编辑」，非工作台生成的图片也能就地修改。蒙版按各家 `images/edits` 的原生 `mask` 字段发送：OpenAI 用白底透明洞 PNG，Qwen Image 2.1 与 Krea2 编辑版用白底=编辑区的灰度 PNG，并由网关按提示词自动识别局部重绘、移除、扩图分支；只作用于第 1 张参考图，不走「涂一张带颜色的图」这种伪蒙版；不支持的模型会提示切换。
-- **多图层拆图与图层编辑**：Gemini Nano Banana 3 经 `/v1/images/edits` 返回的 `data` 数组会完整保存，第一张为不透明背景、后续透明 PNG 前景层按实际张数成组记录；结果区以堆叠卡片展示，支持展开、单层预览、下载单层、导出合成图、单层删除和「图层编辑」。图层编辑页左侧切换图层，中间看大图，右侧可改画面描述、标注或蒙版；既可把修改合并回该层，也可只对单层独立重绘。one2api 图片响应上限已提升到 128MB，2K 多图层可完整返回；工作台读取上限同步提高到 128MB。若上游返回 502 `UpstreamResponseTooLarge`，请减少图层数或尺寸。
+- **多图层拆图与图层编辑**：Gemini Nano Banana 3 经 `/v1/images/edits` 返回的 `data` 数组会完整保存，第一张为不透明背景、后续透明 PNG 前景层按实际张数成组记录；结果区以堆叠卡片展示，支持展开、单层预览、下载单层、导出合成图、单层删除和「图层编辑」。图层编辑页左侧切换图层，中间看大图，右侧可改画面描述、标注或蒙版；「只改当前层」只重绘选中的透明图层并原地更新图层组，「改后合并」可给每层分别填写意见，把所有图层按顺序传回模型生成一张最终合成图。one2api 图片响应上限已提升到 128MB，2K 多图层可完整返回；工作台读取上限同步提高到 128MB。若上游返回 502 `UpstreamResponseTooLarge`，请减少图层数或尺寸。
 - **种子复现**：OpenAI 兼容接口的尺寸/比例旁新增「种子」输入框，留空由模型随机生成；填入数字后自动在提示词末尾追加 `-seed 数值`，本地模型返回的 `seed` 会随结果保存，右键结果图可「复制种子」。也兼容网关的 `-seed 123`、`--seed=123`、`-seed：123` 等写法（中文紧贴也可）；`-seed` 由网关从提示词中剥离，不会传给模型，且只对走兼容网关的请求生效，直接请求 ComfyUI `:8188` 不会解析。
 - **墨图 AI 提示词库**：首次打开时在线读取 <https://motuart.com/prompts> 的 **1104 条 AI 绘画提示词**，按头像、信息图、UI/App、海报、社交、漫画、动漫、产品、摄影、3D/游戏、中式、地图、贴纸、其他 14 个分类浏览，支持分类筛选与关键词搜索；目录缓存 30 分钟，卡片详情按需加载并缓存，图片按原站地址加载，点击「原页」可查看作者原帖。
 - **漫剧生图**：提示词卡片头部新增「漫剧生图」入口，内置 [ganbo-gab/open-storyboard-canvas](https://github.com/ganbo-gab/open-storyboard-canvas) 的 15 条精提示词（5 条分镜、4 条全景、6 条工具），按分组展示，点击「加入提示词」直接追加到画面描述；每条包含标题、说明和完整提示词，来源与原作者在弹窗底部标注。
@@ -56,7 +56,7 @@ DeepSeek Harness 的多服务商生图插件：**Agnes / OpenAI GPT Image / Grok
 | `grok` | Grok Image | `https://api.x.ai` | `grok-imagine-image-2.0` | `aspect_ratio` + `resolution`（1K/2K）+ `quality` | JSON `/v1/images/edits`，`images[]` |
 | `minimax` | MiniMax H3 Image | `https://api.minimax.io` | `MiniMax-H3-Image` | `area` 档位 + `aspect_ratio` | `/v1/images/edits`，`images[].image_url` |
 | `seedream` | 豆包 Seedream | `https://ark.cn-beijing.volces.com` | `doubao-seedream-5-5-261028` | 5.5 / 5.0 Pro：1K/1.5K/2K；4.0：1K/2K/4K；比例 -> 像素 `size`；`response_format:b64_json`、`watermark:false` | 同 generations，`image[]` 参考图（5.5 / 5.0 Pro 最多 10 张，4.0 最多 14 张） |
-| `nanobanana` | Gemini Nano Banana | `https://generativelanguage.googleapis.com` | `gemini-2.5-flash-image` | Gemini 原生 `generateContent`（`generationConfig.imageConfig`）或 OpenAI 兼容 `/v1/images/generations`；1K/2K/4K | 原生 `inlineData` parts（最多 5 张） |
+| `nanobanana` | Gemini Nano Banana | `https://generativelanguage.googleapis.com` | `gemini-2.5-flash-image` | Gemini 原生 `generateContent`（`generationConfig.imageConfig`）或 OpenAI 兼容 `/v1/images/generations`；1K/2K/4K | 原生 `inlineData` parts（最多 8 张） |
 | `openai-compatible` | OpenAI 兼容 | `https://api.example.com` | `gpt-image-1` | 自己填 Base URL / 接口路径 / 模型，标准 Images body | `multipart /v1/images/edits` |
 
 OpenAI 兼容档可接任意 `POST /images/generations` 风格的中转/聚合器；模型名、尺寸、接口路径都可以在面板里改。图生图接口按生成路径把 `generations` 替换为 `edits`（默认 `/v1/images/edits`），Base URL 不变。
@@ -105,7 +105,7 @@ dsh plugin --profile desktop remove dsh-image-studio-workbench
 
 ## 更新
 
-当前版本 `v0.45.0`。更新后顶栏会显示 `IMAGE WORKBENCH · v0.45.0`，可以用它确认是否生效。
+当前版本 `v0.48.0`。更新后顶栏会显示 `IMAGE WORKBENCH · v0.48.0`，可以用它确认是否生效。
 
 ### 本地 link 安装（推荐）
 

@@ -737,7 +737,33 @@ const multiLayerItem = result.json.value
 const multiLayerHistory = await call('/image-studio/history')
 const multiLayerHistoryItem = multiLayerHistory.json.value.items.find((item) => item.id === multiLayerItem.id)
 assert(multiLayerHistoryItem && multiLayerHistoryItem.layerCount === 3, 'multi-layer history keeps every layer')
-result = await call(`/image-studio/history/${encodeURIComponent(multiLayerItem.layers[1].id)}`, { method: 'DELETE' })
+
+// Editing one layer must replace only that layer and keep the multi-layer group.
+const originalLayerOneId = multiLayerItem.layers[1].id
+result = await call('/image-studio/generate', {
+  method: 'POST',
+  body: {
+    provider: 'nanobanana',
+    prompt: 'replace selected layer',
+    model: 'gemini-nano-banana-3-image',
+    size: '2K',
+    ratio: '16:9',
+    referenceImages: [seedreamReference],
+    outputFormat: 'png',
+    layerMode: 'single',
+    layerGroupId: multiLayerItem.id,
+    layerIndex: 1,
+  },
+})
+assert(result.status === 200 && result.json.ok === true, 'single-layer edit generates one replacement PNG')
+const replacedLayerItem = result.json.value
+assert(replacedLayerItem.layerCount === 3 && replacedLayerItem.layerGroup === true, 'single-layer edit keeps the layer group')
+assert(replacedLayerItem.layers[1].id !== originalLayerOneId, 'single-layer edit replaces the selected layer file')
+assert(replacedLayerItem.layers[0].id === multiLayerItem.layers[0].id, 'single-layer edit keeps the background layer')
+const replacedHistory = await call('/image-studio/history')
+const replacedHistoryItem = replacedHistory.json.value.items.find((item) => item.id === replacedLayerItem.id)
+assert(replacedHistoryItem && replacedHistoryItem.layerCount === 3, 'single-layer edit persists updated group')
+result = await call(`/image-studio/history/${encodeURIComponent(replacedLayerItem.layers[1].id)}`, { method: 'DELETE' })
 assert(result.status === 200 && result.json.value.groupId === multiLayerItem.id, 'deleting one layer targets its layer group')
 const afterLayerDelete = await call('/image-studio/history')
 const afterLayerDeleteItem = afterLayerDelete.json.value.items.find((item) => item.id === multiLayerItem.id || (item.layers || []).some((layer) => layer.id === multiLayerItem.id))
@@ -1392,6 +1418,7 @@ assert(clientSource.includes('openReferenceMenu') && clientSource.includes('蒙�
 assert(clientSource.includes('function mergeSeedSuffix') && clientSource.includes('--?seed') && clientSource.includes('[:：=]') && clientSource.includes("setSeed(event.target.value.replace(/\\D/g, ''))") && clientSource.includes("'复制种子'") && clientSource.includes('seedSupported'), 'client offers a seed field, suffix merge and copy-seed action')
 assert(clientSource.includes('References are sent at their native pixel size') && !clientSource.includes('const max = 1536') && clientSource.includes('const max = 8192'), 'client preserves native reference dimensions instead of capping at 1536px')
 assert(clientSource.includes('function resultLayers') && clientSource.includes('const openLayerEditor =') && clientSource.includes('is-layer-editor') && clientSource.includes('导出合成图') && clientSource.includes('图层编辑'), 'client renders multi-layer stacks and the layer editor')
+assert(clientSource.includes('layerEditNotes') && clientSource.includes("layerEditMode === 'merge'") && clientSource.includes("layerMode: 'single'") && clientSource.includes("outputFormat: 'png'") && hostSource.includes('function replaceHistoryLayer') && hostSource.includes("body.layerMode === 'single'"), 'layer editor supports single-layer replacement and per-layer merge notes')
 assert(hostSource.includes('focusOutputDirWindow') && hostSource.includes('AttachThreadInput') && hostSource.includes('BringWindowToTop') && hostSource.includes('SetForegroundWindow'), 'host foregrounds the existing output folder window')
 
 console.log('\nALL MULTI-PROVIDER SMOKE TESTS PASSED')
