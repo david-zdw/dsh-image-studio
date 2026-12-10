@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.47.0 — 2026-12-10
+
+- Gemini Nano Banana 3 经 `/v1/images/edits` 拆图层时，完整读取 `data` 数组中的每一项：首张不透明背景、后续透明 PNG 前景层，并按实际层数保存为一组历史记录。
+- 新增多图层结果卡片的堆叠/展开、单层预览、单层下载、合成图导出、单层删除，以及三栏「图层编辑」页（图层列表、预览、画面描述/标注/蒙版、合并或独立重绘）。
+- 增加多图层 smoke 覆盖：生成、历史持久化、单层删除和清理；实测 one2api `gemini-nano-banana-3-image` 1K 参考图拆图返回 4 层并正确落盘。
+- one2api 的约 8MB 响应体上限会导致 2K 多图层截断；此时给出明确提示，建议先改用 1K 或让中转提高上限。
+
 ## v0.46.2 — 2026-12-10
 
 - 修复 Gemini Nano Banana 走 one2api 等 OpenAI 兼容中转时忽略尺寸的问题：在请求体中同时发送 Gemini 原生的 `image_size`（1K/2K/4K）和 `aspect_ratio`，保留 `size` 兼容普通 OpenAI 图片模型。

@@ -218,7 +218,14 @@ const upstream = http.createServer(async (req, res) => {
     const seedMatch = body && typeof body.prompt === 'string'
       ? /(?:^|\s)-seed\s+(\d+)(?=\s|$)/.exec(body.prompt)
       : null
-    const responsePayload = { data: [{ b64_json: PNG.toString('base64') }] }
+    const multiLayerRequest = body && typeof body.prompt === 'string' && /multi-layer/i.test(body.prompt)
+    const responsePayload = multiLayerRequest
+      ? { data: [
+        { b64_json: PNG.toString('base64') },
+        { b64_json: PNG.toString('base64') },
+        { b64_json: PNG.toString('base64') },
+      ] }
+      : { data: [{ b64_json: PNG.toString('base64') }] }
     if (seedMatch) responsePayload.seed = Number(seedMatch[1])
     if (provider === 'grok' && match[2] === 'generations') {
       res.writeHead(200, { 'Content-Type': 'application/json' })
@@ -712,6 +719,31 @@ const nanobanana3Request = requests.findLast((item) => item.provider === 'nanoba
 assert(nanobanana3Request.body.size === '2048x1152', 'nanobanana 3 maps 2K 16:9 pixel size')
 assert(nanobanana3Request.body.image_size === '2K', 'nanobanana 3 sends 2K image_size')
 assert(nanobanana3Request.body.aspect_ratio === '16:9', 'nanobanana 3 sends 16:9 aspect_ratio')
+result = await call('/image-studio/generate', {
+  method: 'POST',
+  body: {
+    provider: 'nanobanana',
+    prompt: 'multi-layer decomposition',
+    model: 'gemini-nano-banana-3-image',
+    size: '2K',
+    ratio: '16:9',
+  },
+})
+assert(result.status === 200 && result.json.ok === true, 'nanobanana 3 multi-layer generate')
+assert(Array.isArray(result.json.value.layers) && result.json.value.layers.length === 3, 'multi-layer result keeps every data item')
+assert(result.json.value.layerCount === 3 && result.json.value.layerGroup === true, 'multi-layer result exposes layer metadata')
+assert(result.json.value.layers[0].url !== result.json.value.layers[1].url, 'multi-layer files have distinct urls')
+const multiLayerItem = result.json.value
+const multiLayerHistory = await call('/image-studio/history')
+const multiLayerHistoryItem = multiLayerHistory.json.value.items.find((item) => item.id === multiLayerItem.id)
+assert(multiLayerHistoryItem && multiLayerHistoryItem.layerCount === 3, 'multi-layer history keeps every layer')
+result = await call(`/image-studio/history/${encodeURIComponent(multiLayerItem.layers[1].id)}`, { method: 'DELETE' })
+assert(result.status === 200 && result.json.value.groupId === multiLayerItem.id, 'deleting one layer targets its layer group')
+const afterLayerDelete = await call('/image-studio/history')
+const afterLayerDeleteItem = afterLayerDelete.json.value.items.find((item) => item.id === multiLayerItem.id || (item.layers || []).some((layer) => layer.id === multiLayerItem.id))
+assert(afterLayerDeleteItem && afterLayerDeleteItem.layerCount === 2, 'deleting one layer keeps the remaining layer group')
+result = await call(`/image-studio/history/${encodeURIComponent(afterLayerDeleteItem.id)}`, { method: 'DELETE' })
+assert(result.status === 200, 'multi-layer cleanup')
 
 // Custom OpenAI-compatible body + key.
 result = await call('/image-studio/generate', {
@@ -1359,6 +1391,7 @@ assert(clientSource.includes('isKrea2MaskModel') && clientSource.includes('isMas
 assert(clientSource.includes('openReferenceMenu') && clientSource.includes('蒙版编辑') && clientSource.includes('annotateSource') && clientSource.includes('maskSource'), 'client offers annotation and mask editing from reference image context menu')
 assert(clientSource.includes('function mergeSeedSuffix') && clientSource.includes('--?seed') && clientSource.includes('[:：=]') && clientSource.includes("setSeed(event.target.value.replace(/\\D/g, ''))") && clientSource.includes("'复制种子'") && clientSource.includes('seedSupported'), 'client offers a seed field, suffix merge and copy-seed action')
 assert(clientSource.includes('References are sent at their native pixel size') && !clientSource.includes('const max = 1536') && clientSource.includes('const max = 8192'), 'client preserves native reference dimensions instead of capping at 1536px')
+assert(clientSource.includes('function resultLayers') && clientSource.includes('const openLayerEditor =') && clientSource.includes('is-layer-editor') && clientSource.includes('导出合成图') && clientSource.includes('图层编辑'), 'client renders multi-layer stacks and the layer editor')
 assert(hostSource.includes('focusOutputDirWindow') && hostSource.includes('AttachThreadInput') && hostSource.includes('BringWindowToTop') && hostSource.includes('SetForegroundWindow'), 'host foregrounds the existing output folder window')
 
 console.log('\nALL MULTI-PROVIDER SMOKE TESTS PASSED')
