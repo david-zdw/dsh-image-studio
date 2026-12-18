@@ -342,7 +342,7 @@ Key 读取优先级（按 provider）：
 | `ratio` | Agnes `1:1`；Grok `1:1`；OpenAI/兼容为空 | 仅比例型服务商 |
 | `quality` | OpenAI `auto`；Grok `medium`；兼容 `auto`；Agnes 空 | 质量 |
 
-所有图片 URL 由 `webServer.getOrigin()` 拼成绝对地址（如 `http://127.0.0.1:6354/image-studio/files/...`），避免 6355/6356 页面拿到相对路径后 401。
+所有图片 URL 由 `webServer.getOrigin()` 拼成绝对地址（如 `http://127.0.0.1:6354/image-studio/files/...`），避免 6355/6356 页面拿到相对路径后 401。DSH Desktop 0.3+ 的 `dsh-app://app` 页面只通过桌面协议桥携带会话 Cookie，因此插件客户端在检测到 `dsh-app:` 页面时会把接口返回的 `/image-studio/files/...` 绝对地址转为同源相对路径；普通 HTTP(S) 页面保持绝对地址不变。
 
 生成请求先用 fetch；若遇到 `Connect Timeout Error`（undici 默认 10 秒只尝试第一个 A 记录），自动改用原生 `https.request` + `autoSelectFamily: true` 重试其余地址，JSON 和 multipart 都支持。该回退只在连接阶段失败时触发，不会重复发送已经到达上游的生成请求。
 
@@ -382,6 +382,7 @@ Profile（安装自动产生）：
 
 ## 10. 验证
 
+- **桌面地址转换**（`scripts/test-desktop-asset-urls.mjs`）：`dsh-app://app` 下插件图片绝对地址转为同源相对路径并保留 query/hash，不改写提示词文本、外部 URL、文件路径；HTTP(S) 与多端口页面保持服务端绝对地址；图层与任务结果嵌套 URL 一并适配。
 - **宿主冒烟**（`scripts/smoke-host.mjs`，mock 四个上游）：
   - 旧版单 Key 文件迁移到 `keys.agnes`；
   - 四个 provider 分别配置 Key，状态全部 `configured`；

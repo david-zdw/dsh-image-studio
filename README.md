@@ -2,7 +2,7 @@
 
 DeepSeek Harness 的多服务商生图插件：**Agnes / OpenAI GPT Image / Grok Image / MiniMax H3 / 豆包 Seedream / Gemini Nano Banana / OpenAI 兼容**，每个服务商独立 Key；侧边栏一级页面 + `/image` 对话调用，复用 `open-storyboard-canvas` 的 Agnes 请求契约，并补齐 OpenAI Images 与 Grok Imagine 接口；支持文生图与按服务商上限的参考图生图（Seedream 5.5 / 5.0 Pro 10 张、4.0 14 张）。
 
-当前版本：**v0.48.12** · [CHANGELOG](CHANGELOG.md)
+当前版本：**v0.48.13** · [CHANGELOG](CHANGELOG.md)
 
 ![多服务商生图面板](docs/panel.png)
 
@@ -30,7 +30,7 @@ DeepSeek Harness 的多服务商生图插件：**Agnes / OpenAI GPT Image / Grok
 - **GPT 1K/2K/3K/4K + 比例**：自定义 GPT Image 2.5 模型尺寸只显示 1K/2K/3K/4K 四档，比例选择后自动算官方合法像素（宽高为 16 的倍数、比例 1:3–3:1、最长边≤3840、总像素 655,360–8,294,400）：`1K + 16:9 → 1280x720`、`2K + 16:9 → 2048x1152`、`4K + 16:9 → 3840x2160`；质量支持 `xhigh` / `max`。官方 gpt-image-1.x 仍只显示其支持的官方尺寸。
 - **gpt-image-2.6（含动图）**：`gpt-image-2.6-sunburst` / `gpt-image-2.6-flare`，新增「复杂度」和「格式」；格式选 `gif` 时按每帧预算（1:1 = 512x512、16:9 = 896x512）生成动图，可设 2–16 帧、20–2000ms；GIF 仅文生图，参考图编辑用 png/jpeg/webp。`/image` 也支持 `--format gif --frames 12 --frame-ms 120`。
 - **MiniMax H3 Image**：`MiniMax-H3-Image` / `MiniMax-H3-Image-Highspeed`，文生图和最多 16 张参考图编辑；按 `area`（1K/2K/4K）+ `aspect_ratio` 生成，编辑走 `/v1/images/edits` 的 `images[].image_url`，默认返回 `b64_json` PNG。
-- **多端口预览**：图片与历史地址使用主 Web 服务的绝对 origin，不再跟随当前页面的 6355/6356 端口变成 401；对话内和工具卡都能直接预览。
+- **多端口预览**：图片与历史地址使用主 Web 服务的绝对 origin，不再跟随当前页面的 6355/6356 端口变成 401；对话内和工具卡都能直接预览。DSH Desktop 0.3+ 的 `dsh-app://app` 认证页面会在客户端自动把 `/image-studio/files/...` 绝对地址转为同源相对路径，经已认证的桌面协议桥加载。
 - **Grok 取图**：`resolution` 使用小写 `1k/2k`；优先请求 `b64_json`，省掉“生成成功后再下载 URL”的第二次等待；下载 xAI 子域图片时带 Key，401/403 自动无 Key 重试，失败信息带 HTTP 状态和响应片段，方便定位。
 - **GitHub 更新按钮**：标题栏「检查更新」读取 GitHub 最新 Release；有新版时执行 `git pull --ff-only`，本地有未提交改动会停止并提示，更新后重启 DSH 生效；非 Git 安装则显示「查看 vX」跳转 Release。
 - **反向代理/远程入口**：默认仍只允许本机；profile 里显式设 `allowRemoteAccess: true` 后，交给 dsh `connection` 做 Host/Origin 和登录态检查，图片地址按当前入口生成，不再出现 `0.0.0.0` 图片。
@@ -321,7 +321,7 @@ Key 优先级：**`credentials.json` 中该服务商的 Key > 该服务商环境
 
 开启后每个请求交给 dsh 的 `connection.requestRejection()`——和 dsh 其他路由同一套 Host/Origin 围栏和浏览器登录态检查，未登录返回 401。没有该服务时退回 `allowedHostnames`，名单外仍然 403。
 
-图片地址按**当前请求的入口**生成（域名、tailnet 名、裸 IP 各用各的）；没有请求上下文时用 dsh 的对外地址（`--public-url`），再拿不到就退回相对路径，不会出现 `http://0.0.0.0:3080/...` 这种浏览器加载不了的地址。
+图片地址按**当前请求的入口**生成（域名、tailnet 名、裸 IP 各用各的）；没有请求上下文时用 dsh 的对外地址（`--public-url`），再拿不到就退回相对路径，不会出现 `http://0.0.0.0:3080/...` 这种浏览器加载不了的地址。在 DSH Desktop 的 `dsh-app://app` 页面中，工作台和自定义工具卡会把这类插件图片地址在客户端转为同源相对路径，经由已认证的桌面协议桥加载；普通 HTTP(S) 页面保持绝对地址。
 
 ## 开发与测试
 
